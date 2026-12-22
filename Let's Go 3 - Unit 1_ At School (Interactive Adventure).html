@@ -1,0 +1,2567 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Let's Go 3 • Unit 1: At School</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka & Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-display: 'Fredoka', system-ui, -apple-system, sans-serif;
+      --font-body: 'Nunito', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: #e0f2fe;
+      background-image:
+        radial-gradient(rgba(56, 189, 248, 0.22) 2px, transparent 2px),
+        linear-gradient(135deg, #e0f2fe 0%, #fef9c3 52%, #d1fae5 100%);
+      background-size: 28px 28px, 100% 100%;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: #1e293b;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: var(--font-display);
+    }
+
+    /* Chunky 3D Playful Buttons */
+    .btn-3d {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+      box-shadow: 0 5px 0 rgba(15, 23, 42, 0.16);
+    }
+    .btn-3d:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 rgba(15, 23, 42, 0.16);
+      filter: brightness(1.03);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.16);
+    }
+    .btn-3d:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.1);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      70% { transform: scale(1.02); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes flutter {
+      0%, 100% { transform: translate(0, 0) rotate(-4deg); }
+      50% { transform: translate(4px, -6px) rotate(6deg); }
+    }
+    .animate-flutter {
+      animation: flutter 2.2s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 8px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-200">
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Top HUD Bar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-4 border-sky-300 shadow-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand / Home -->
+      <button onclick="goHome()" class="flex items-center gap-2.5 group text-left focus:outline-none">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center text-2xl shadow-md group-hover:scale-105 transition">
+          🏫
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-800 leading-tight">Let's Go 3 • Unit 1: At School</h1>
+          <p class="text-xs font-extrabold text-sky-600">Interactive Classroom Adventure</p>
+        </div>
+      </button>
+
+      <!-- Stats & Action Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <!-- Total Stars -->
+        <div class="flex items-center gap-1 bg-amber-100 border-2 border-amber-300 px-2.5 py-1.5 rounded-2xl" title="Total Stars">
+          <span class="text-sm sm:text-base">⭐</span>
+          <span id="hud-stars" class="font-black text-amber-800 text-xs sm:text-sm">0/15</span>
+        </div>
+
+        <!-- Coins -->
+        <div class="flex items-center gap-1 bg-yellow-100 border-2 border-yellow-300 px-2.5 py-1.5 rounded-2xl" title="Coins">
+          <span class="text-sm sm:text-base">🪙</span>
+          <span id="hud-coins" class="font-black text-yellow-800 text-xs sm:text-sm">0</span>
+        </div>
+
+        <!-- Score -->
+        <div class="flex items-center gap-1 bg-sky-100 border-2 border-sky-300 px-2.5 py-1.5 rounded-2xl" title="Total Score">
+          <span class="text-sm sm:text-base">🎯</span>
+          <span id="hud-score" class="font-black text-sky-800 text-xs sm:text-sm">0</span>
+        </div>
+
+        <!-- Best Streak -->
+        <div class="flex items-center gap-1 bg-rose-100 border-2 border-rose-300 px-2.5 py-1.5 rounded-2xl" title="Current / Best Streak">
+          <span class="text-sm sm:text-base">🔥</span>
+          <span id="hud-streak" class="font-black text-rose-700 text-xs sm:text-sm">0</span>
+        </div>
+
+        <!-- My Mascot Button -->
+        <button onclick="openMascotModal()" class="btn-3d bg-amber-400 hover:bg-amber-500 text-amber-950 font-extrabold text-xs sm:text-sm px-3 py-2 rounded-2xl flex items-center gap-1.5">
+          <span>🧸</span>
+          <span class="hidden md:inline">My Mascot</span>
+        </button>
+
+        <!-- Study Guide Button -->
+        <button onclick="openStudyGuide()" class="btn-3d bg-emerald-400 hover:bg-emerald-500 text-emerald-950 font-extrabold text-xs sm:text-sm px-3 py-2 rounded-2xl flex items-center gap-1.5">
+          <span>📖</span>
+          <span class="hidden md:inline">Study Guide</span>
+        </button>
+
+        <!-- Mute Toggle -->
+        <button id="btn-mute" onclick="toggleMute()" class="btn-3d bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold p-2 rounded-2xl text-base" title="Mute / Unmute">
+          🔊
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main App Container -->
+  <main id="app" class="max-w-5xl mx-auto px-3 sm:px-6 py-6 pb-16">
+    <!-- Dynamic Views Rendered Here -->
+  </main>
+
+  <!-- Study Guide Modal (4 Tabs, 100% English) -->
+  <div id="study-guide-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-6">
+    <div class="bg-white rounded-3xl border-4 border-emerald-300 shadow-2xl w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden animate-pop">
+      <div class="bg-gradient-to-r from-emerald-400 to-teal-500 px-5 py-4 flex items-center justify-between text-white">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">📖</span>
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold">Unit 1 Study Guide</h2>
+            <p class="text-xs text-emerald-50 font-bold">Tap any card or speaker button to hear pronunciation</p>
+          </div>
+        </div>
+        <button onclick="closeStudyGuide()" class="w-10 h-10 rounded-2xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-xl font-black transition">✕</button>
+      </div>
+
+      <div class="flex gap-1.5 p-3 bg-emerald-50 border-b border-emerald-100 overflow-x-auto">
+        <button onclick="switchGuideTab('words')" id="tab-words" class="guide-tab px-4 py-2 rounded-xl font-extrabold text-sm whitespace-nowrap">Words</button>
+        <button onclick="switchGuideTab('talk')" id="tab-talk" class="guide-tab px-4 py-2 rounded-xl font-extrabold text-sm whitespace-nowrap">Let's Talk</button>
+        <button onclick="switchGuideTab('grammar')" id="tab-grammar" class="guide-tab px-4 py-2 rounded-xl font-extrabold text-sm whitespace-nowrap">Grammar Tips</button>
+        <button onclick="switchGuideTab('phonics')" id="tab-phonics" class="guide-tab px-4 py-2 rounded-xl font-extrabold text-sm whitespace-nowrap">Phonics</button>
+      </div>
+
+      <div id="guide-content" class="p-4 sm:p-6 overflow-y-auto custom-scroll space-y-5">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- My Mascot Wardrobe Modal -->
+  <div id="mascot-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-6">
+    <div class="bg-white rounded-3xl border-4 border-amber-300 shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-pop">
+      <div class="bg-gradient-to-r from-amber-400 to-orange-400 px-5 py-4 flex items-center justify-between text-amber-950">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">🧸</span>
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold">My Classroom Mascot & Reward Locker</h2>
+            <p class="text-xs font-extrabold text-amber-900">Unlock accessories with stars or coins and equip them all at once!</p>
+          </div>
+        </div>
+        <button onclick="closeMascotModal()" class="w-10 h-10 rounded-2xl bg-white/30 hover:bg-white/50 flex items-center justify-center text-xl font-black transition">✕</button>
+      </div>
+      <div id="mascot-modal-body" class="p-5 overflow-y-auto custom-scroll">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Message Box -->
+  <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl shadow-xl font-extrabold text-sm sm:text-base border-2 transition-all"></div>
+
+  <script>
+    /* =========================================================================
+       1. UNIFIED CUSTOM SVG ILLUSTRATION DICTIONARY (ITEM_SVGS)
+       Every vocabulary item across the entire app renders from this dictionary.
+       ========================================================================= */
+
+    const ITEM_SVGS = {
+      /* ---------------- SNACKS ---------------- */
+      "popcorn": `
+        <svg viewBox="0 0 100 100" class="w-full h-full" aria-label="popcorn">
+          <!-- Fluffy Popcorn Puffs -->
+          <g fill="#fef3c7" stroke="#d97706" stroke-width="2">
+            <circle cx="30" cy="34" r="10"/><circle cx="44" cy="26" r="11"/>
+            <circle cx="58" cy="28" r="11"/><circle cx="70" cy="35" r="9"/>
+            <circle cx="38" cy="38" r="9"/><circle cx="52" cy="37" r="10"/>
+            <circle cx="64" cy="40" r="8"/>
+          </g>
+          <!-- Butter highlights -->
+          <g fill="#fde047">
+            <circle cx="43" cy="24" r="3.5"/><circle cx="57" cy="26" r="3.5"/>
+            <circle cx="32" cy="33" r="3"/><circle cx="67" cy="34" r="3"/>
+          </g>
+          <!-- Red-and-White Striped Tub -->
+          <polygon points="22,40 78,40 70,90 30,90" fill="#ffffff" stroke="#b91c1c" stroke-width="3" stroke-linejoin="round"/>
+          <polygon points="32,40 42,40 39,90 30,90" fill="#ef4444"/>
+          <polygon points="50,40 60,40 58,90 48,90" fill="#ef4444"/>
+          <polygon points="68,40 78,40 70,90 64,90" fill="#ef4444"/>
+          <polygon points="22,40 78,40 70,90 30,90" fill="none" stroke="#991b1b" stroke-width="3" stroke-linejoin="round"/>
+          <!-- Label Badge -->
+          <rect x="31" y="54" width="38" height="20" rx="5" fill="#fef08a" stroke="#b91c1c" stroke-width="2"/>
+          <text x="50" y="68" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="10" font-weight="700" fill="#b91c1c">POP</text>
+        </svg>`,
+
+      "candy": `
+        <svg viewBox="0 0 100 100" class="w-full h-full" aria-label="candy">
+          <!-- Candy Bar in back -->
+          <g transform="rotate(-12 50 34)">
+            <rect x="18" y="20" width="64" height="22" rx="4" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2.5"/>
+            <rect x="26" y="20" width="48" height="22" fill="#f59e0b"/>
+            <text x="50" y="35" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11" font-weight="700" fill="#7c2d12">CANDY</text>
+          </g>
+          <!-- Pink Twisted Candy -->
+          <g transform="translate(28,62) rotate(-18)">
+            <polygon points="-24,-8 -12,0 -24,8" fill="#f43f5e" stroke="#be123c" stroke-width="2"/>
+            <polygon points="24,-8 12,0 24,8" fill="#f43f5e" stroke="#be123c" stroke-width="2"/>
+            <ellipse cx="0" cy="0" rx="14" ry="10" fill="#fb7185" stroke="#be123c" stroke-width="2.5"/>
+            <path d="M-7,-6 Q0,0 -7,6 M4,-7 Q10,0 4,7" fill="none" stroke="#ffe4e6" stroke-width="2.5" stroke-linecap="round"/>
+          </g>
+          <!-- Green Twisted Candy -->
+          <g transform="translate(68,72) rotate(14)">
+            <polygon points="-22,-7 -11,0 -22,7" fill="#10b981" stroke="#047857" stroke-width="2"/>
+            <polygon points="22,-7 11,0 22,7" fill="#10b981" stroke="#047857" stroke-width="2"/>
+            <ellipse cx="0" cy="0" rx="13" ry="9" fill="#34d399" stroke="#047857" stroke-width="2.5"/>
+            <circle cx="-3" cy="-2" r="2.5" fill="#d1fae5"/>
+          </g>
+        </svg>`,
+
+      "peanuts": `
+        <svg viewBox="0 0 100 100" class="w-full h-full" aria-label="peanuts">
+          <!-- Whole Peanut Shell -->
+          <g transform="rotate(-24 44 44)">
+            <path d="M22,38 C22,22 44,22 48,32 C52,22 76,22 76,38 C76,54 52,54 48,44 C44,54 22,54 22,38 Z" fill="#d97706" stroke="#78350f" stroke-width="3"/>
+            <path d="M30,30 L38,46 M40,28 L46,44 M56,28 L64,46 M66,30 L70,44" stroke="#92400e" stroke-width="1.8" opacity="0.65"/>
+            <path d="M26,38 L72,38" stroke="#92400e" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.65"/>
+          </g>
+          <!-- Open Peanut Shell with 2 Nuts -->
+          <g transform="translate(12, 22)">
+            <path d="M28,48 C28,36 52,36 56,44 C60,36 80,36 80,48 C80,62 60,62 56,54 C52,62 28,62 28,48 Z" fill="#fef3c7" stroke="#92400e" stroke-width="2.5"/>
+            <ellipse cx="42" cy="48" rx="9" ry="6.5" fill="#b45309" stroke="#78350f" stroke-width="2"/>
+            <ellipse cx="66" cy="48" rx="9" ry="6.5" fill="#b45309" stroke="#78350f" stroke-width="2"/>
+          </g>
+        </svg>`,
+
+      "crackers": `
+        <svg viewBox="0 0 100 100" class="w-full h-full" aria-label="crackers">
+          <!-- Back Cracker -->
+          <g transform="translate(36, 16) rotate(12)">
+            <rect x="0" y="0" width="44" height="44" rx="6" fill="#f59e0b" stroke="#b45309" stroke-width="3"/>
+            <g fill="#92400e">
+              <circle cx="12" cy="12" r="2.2"/><circle cx="22" cy="12" r="2.2"/><circle cx="32" cy="12" r="2.2"/>
+              <circle cx="12" cy="22" r="2.2"/><circle cx="22" cy="22" r="2.2"/><circle cx="32" cy="22" r="2.2"/>
+              <circle cx="12" cy="32" r="2.2"/><circle cx="22" cy="32" r="2.2"/><circle cx="32" cy="32" r="2.2"/>
+            </g>
+          </g>
+          <!-- Front Cracker -->
+          <g transform="translate(16, 40) rotate(-8)">
+            <rect x="0" y="0" width="48" height="48" rx="6" fill="#fbbf24" stroke="#b45309" stroke-width="3"/>
+            <g fill="#92400e">
+              <circle cx="13" cy="13" r="2.5"/><circle cx="24" cy="13" r="2.5"/><circle cx="35" cy="13" r="2.5"/>
+              <circle cx="13" cy="24" r="2.5"/><circle cx="24" cy="24" r="2.5"/><circle cx="35" cy="24" r="2.5"/>
+              <circle cx="13" cy="35" r="2.5"/><circle cx="24" cy="35" r="2.5"/><circle cx="35" cy="35" r="2.5"/>
+            </g>
+          </g>
+        </svg>`,
+
+      "potato chips": `
+        <svg viewBox="0 0 100 100" class="w-full h-full" aria-label="potato chips">
+          <!-- Crinkled Blue/Orange Chip Bag -->
+          <g transform="rotate(-14 48 45)">
+            <rect x="20" y="16" width="52" height="58" rx="8" fill="#2563eb" stroke="#1e3a8a" stroke-width="3"/>
+            <rect x="20" y="34" width="52" height="20" fill="#f97316"/>
+            <text x="46" y="48" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11" font-weight="700" fill="#ffffff">CHIPS</text>
+          </g>
+          <!-- Spilling Wavy Golden Chips -->
+          <g fill="#fde047" stroke="#ca8a04" stroke-width="2.2">
+            <ellipse cx="32" cy="76" rx="11" ry="7" transform="rotate(-15 32 76)"/>
+            <ellipse cx="52" cy="80" rx="12" ry="7.5" transform="rotate(12 52 80)"/>
+            <ellipse cx="72" cy="74" rx="11" ry="7" transform="rotate(-20 72 74)"/>
+            <ellipse cx="64" cy="86" rx="10" ry="6" transform="rotate(8 64 86)"/>
+          </g>
+        </svg>`,
+
+      "grapes": `
+        <svg viewBox="0 0 100 100" class="w-full h-full" aria-label="grapes">
+          <!-- Stem & Green Leaf -->
+          <path d="M50,14 C50,24 50,28 50,32" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
+          <path d="M52,22 C66,10 78,16 74,28 C66,34 56,30 52,22 Z" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/>
+          <!-- Cluster of Purple Grapes -->
+          <g fill="#9333ea" stroke="#581c87" stroke-width="2.2">
+            <circle cx="34" cy="38" r="10"/><circle cx="50" cy="36" r="10"/><circle cx="66" cy="38" r="10"/>
+            <circle cx="38" cy="52" r="10"/><circle cx="54" cy="52" r="10"/><circle cx="64" cy="52" r="9"/>
+            <circle cx="44" cy="66" r="10"/><circle cx="58" cy="66" r="9.5"/>
+            <circle cx="50" cy="79" r="9.5"/>
+          </g>
+          <!-- Glossy Highlights -->
+          <g fill="#e9d5ff" opacity="0.8">
+            <circle cx="31" cy="35" r="2.8"/><circle cx="47" cy="33" r="2.8"/><circle cx="63" cy="35" r="2.8"/>
+            <circle cx="35" cy="49" r="2.5"/><circle cx="51" cy="49" r="2.5"/><circle cx="41" cy="63" r="2.5"/>
+            <circle cx="47" cy="76" r="2.5"/>
+          </g>
+        </svg>`,
+
+      /* ---------------- LET'S LEARN SCHOOL ITEMS ---------------- */
+      "chalk": `
+        <svg viewBox="0 0 100 100" class="w-full h-full" aria-label="chalk">
+          <!-- Green Chalkboard Swatch in background -->
+          <rect x="8" y="10" width="84" height="52" rx="6" fill="#14532d" stroke="#92400e" stroke-width="4"/>
+          <!-- Dusty White Squiggle & Chalk Dust Dots -->
+          <path d="M18,32 Q28,18 38,32 T58,28" fill="none" stroke="#f8fafc" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 0" opacity="0.92"/>
+          <g fill="#f8fafc" opacity="0.85">
+            <circle cx="22" cy="40" r="1.4"/><circle cx="32" cy="24" r="1.2"/><circle cx="46" cy="37" r="1.5"/>
+            <circle cx="64" cy="24" r="1.6"/><circle cx="68" cy="31" r="1.2"/><circle cx="61" cy="34" r="1.3"/>
+          </g>
+          <!-- Angled White Chalk Stick Drawing on Board -->
+          <g transform="translate(68, 28) rotate(-32)">
+            <rect x="-14" y="-5" width="28" height="10" rx="2.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <ellipse cx="-14" cy="0" rx="2.5" ry="5" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+          </g>
+          <!-- Open Cardboard Chalk Box labeled CHALK -->
+          <rect x="20" y="54" width="60" height="36" rx="4" fill="#d97706" stroke="#78350f" stroke-width="2.5"/>
+          <rect x="24" y="48" width="52" height="10" fill="#92400e"/>
+          <!-- 4 Cylindrical Chalk Sticks peeking out (white, yellow, pink, blue) -->
+          <rect x="27" y="38" width="9" height="22" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+          <rect x="39" y="35" width="9" height="25" rx="2" fill="#fef08a" stroke="#ca8a04" stroke-width="1.8"/>
+          <rect x="51" y="37" width="9" height="23" rx="2" fill="#fbcfe8" stroke="#db2777" stroke-width="1.8"/>
+          <rect x="63" y="40" width="9" height="20" rx="2" fill="#bae6fd" stroke="#0284c7" stroke-width="1.8"/>
+          <!-- Front of Box -->
+          <rect x="20" y="58" width="60" height="32" rx="4" fill="#f59e0b" stroke="#78350f" stroke-width="2.5"/>
+          <rect x="27" y="64" width="46" height="20" rx="3" fill="#fef3c7"/>
+          <text x="50" y="78" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="12" font-weight="700" fill="#78350f">CHALK</text>
+        </svg>`,
+
+      "paint": `
+        <svg viewBox="0 0 100 100" class="w-full h-full" aria-label="paint">
+          <!-- Watercolor Paint Tray -->
+          <rect x="12" y="24" width="76" height="54" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="3"/>
+          <!-- Colorful Paint Wells -->
+          <circle cx="28" cy="40" r="9" fill="#ef4444" stroke="#b91c1c" stroke-width="2"/>
+          <circle cx="50" cy="40" r="9" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+          <circle cx="72" cy="40" r="9" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/>
+          <circle cx="28" cy="62" r="9" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+          <circle cx="50" cy="62" r="9" fill="#f97316" stroke="#c2410c" stroke-width="2"/>
+          <circle cx="72" cy="62" r="9" fill="#a855f7" stroke="#7e22ce" stroke-width="2"/>
+          <!-- Mini Brush resting diagonally -->
+          <g transform="translate(52,52) rotate(-38)">
+            <rect x="-36" y="-2.5" width="52" height="5" rx="2.5" fill="#92400e"/>
+            <rect x="16" y="-3" width="8" height="6" fill="#cbd5e1"/>
+            <path d="M24,-3 Q35,0 24,3 Z" fill="#1e293b"/>
+          </g>
+        </svg>`,
+
+      "tape": `
+        <svg viewBox="0 0 100 100" class="w-full h-full" aria-label="tape">
+          <!-- Blue Tape Dispenser Body -->
+          <path d="M16,62 C16,32 36,20 52,20 C68,20 76,34 76,52 L88,52 L88,78 C88,82 84,84 80,84 L24,84 C18,84 16,76 16,62 Z" fill="#3b82f6" stroke="#1d4ed8" stroke-width="3" stroke-linejoin="round"/>
+          <!-- Tape Roll -->
+          <circle cx="46" cy="52" r="20" fill="#fef08a" stroke="#ca8a04" stroke-width="2.5"/>
+          <circle cx="46" cy="52" r="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5"/>
+          <!-- Tape Strip & Metal Cutter -->
+          <path d="M58,36 L86,52 L86,58 L58,44 Z" fill="#fef9c3" opacity="0.85" stroke="#eab308" stroke-width="1.5"/>
+          <rect x="82" y="50" width="7" height="10" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+        </svg>`,
+
+      "scissors": `
+        <svg viewBox="0 0 100 100" class="w-full h-full" aria-label="scissors">
+          <!-- Silver Open Blades -->
+          <path d="M46,50 L20,16 L32,16 L54,48 Z" fill="#e2e8f0" stroke="#475569" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M54,50 L80,16 L68,16 L46,48 Z" fill="#cbd5e1" stroke="#475569" stroke-width="2.5" stroke-linejoin="round"/>
+          <!-- Pivot Screw -->
+          <circle cx="50" cy="48" r="4" fill="#64748b" stroke="#1e293b" stroke-width="1.5"/>
+          <!-- Bright Red Handles -->
+          <circle cx="34" cy="72" r="14" fill="none" stroke="#ef4444" stroke-width="7"/>
+          <circle cx="66" cy="72" r="14" fill="none" stroke="#ef4444" stroke-width="7"/>
+          <path d="M46,50 L40,60 M54,50 L60,60" stroke="#ef4444" stroke-width="6" stroke-linecap="round"/>
+        </svg>`,
+
+      "glue": `
+        <svg viewBox="0 0 100 100" class="w-full h-full" aria-label="glue">
+          <!-- Orange Nozzle Cap -->
+          <polygon points="44,10 56,10 58,28 42,28" fill="#f97316" stroke="#c2410c" stroke-width="2.5" stroke-linejoin="round"/>
+          <rect x="40" y="26" width="20" height="8" rx="2" fill="#ea580c" stroke="#9a3412" stroke-width="2"/>
+          <!-- White Squeeze Bottle -->
+          <path d="M36,34 L64,34 L72,48 L72,84 C72,88 68,90 64,90 L36,90 C32,90 28,88 28,84 L28,48 Z" fill="#ffffff" stroke="#475569" stroke-width="3" stroke-linejoin="round"/>
+          <!-- Label -->
+          <rect x="33" y="48" width="34" height="30" rx="5" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>
+          <text x="50" y="67" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="12" font-weight="700" fill="#ffffff">GLUE</text>
+        </svg>`,
+
+      "paper": `
+        <svg viewBox="0 0 100 100" class="w-full h-full" aria-label="paper">
+          <!-- Stacked Colorful Sheets -->
+          <rect x="26" y="14" width="54" height="66" rx="4" fill="#fca5a5" stroke="#dc2626" stroke-width="2.5" transform="rotate(6 53 47)"/>
+          <rect x="22" y="18" width="54" height="66" rx="4" fill="#fde047" stroke="#ca8a04" stroke-width="2.5" transform="rotate(-4 49 51)"/>
+          <rect x="18" y="22" width="54" height="66" rx="4" fill="#ffffff" stroke="#3b82f6" stroke-width="2.5"/>
+          <!-- Lines on top sheet -->
+          <line x1="26" y1="38" x2="62" y2="38" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+          <line x1="26" y1="50" x2="62" y2="50" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+          <line x1="26" y1="62" x2="54" y2="62" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+        </svg>`,
+
+      "ribbon": `
+        <svg viewBox="0 0 100 100" class="w-full h-full" aria-label="ribbon">
+          <!-- Flowing Tails -->
+          <path d="M46,52 C36,68 24,78 18,86 L32,84 L38,72 Z" fill="#e11d48" stroke="#9f1239" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M54,52 C64,68 76,78 82,86 L68,84 L62,72 Z" fill="#e11d48" stroke="#9f1239" stroke-width="2.5" stroke-linejoin="round"/>
+          <!-- Left & Right Satin Bow Loops -->
+          <path d="M48,46 C24,22 10,36 16,52 C22,64 42,56 48,48 Z" fill="#fb7185" stroke="#be123c" stroke-width="3"/>
+          <path d="M52,46 C76,22 90,36 84,52 C78,64 58,56 52,48 Z" fill="#fb7185" stroke="#be123c" stroke-width="3"/>
+          <!-- Center Knot -->
+          <circle cx="50" cy="48" r="9" fill="#f43f5e" stroke="#9f1239" stroke-width="3"/>
+        </svg>`,
+
+      "string": `
+        <svg viewBox="0 0 100 100" class="w-full h-full" aria-label="string">
+          <!-- Loose Curly Strand -->
+          <path d="M68,68 C84,74 92,62 84,52 C76,44 88,36 92,42" fill="none" stroke="#b45309" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- Round Ball of Twine -->
+          <circle cx="46" cy="52" r="30" fill="#fde68a" stroke="#b45309" stroke-width="3"/>
+          <path d="M22,38 Q46,52 70,38" fill="none" stroke="#d97706" stroke-width="2.5"/>
+          <path d="M18,54 Q46,68 74,54" fill="none" stroke="#d97706" stroke-width="2.5"/>
+          <path d="M32,26 Q46,52 32,78" fill="none" stroke="#d97706" stroke-width="2.5"/>
+          <path d="M56,24 Q42,52 60,78" fill="none" stroke="#d97706" stroke-width="2.5"/>
+        </svg>`,
+
+      /* ---------------- LET'S LEARN MORE SCHOOL ITEMS ---------------- */
+      "magnets": `
+        <svg viewBox="0 0 100 100" class="w-full h-full" aria-label="magnets">
+          <!-- U-Shaped Horseshoe Magnet -->
+          <path d="M22,22 L22,54 A28,28 0 0,0 78,54 L78,22 L62,22 L62,54 A12,12 0 0,1 38,54 L38,22 Z" fill="#ef4444" stroke="#991b1b" stroke-width="3" stroke-linejoin="round"/>
+          <!-- Silver Metallic Tips -->
+          <rect x="22" y="20" width="16" height="14" fill="#e2e8f0" stroke="#475569" stroke-width="2.5"/>
+          <rect x="62" y="20" width="16" height="14" fill="#e2e8f0" stroke="#475569" stroke-width="2.5"/>
+          <!-- Magnetic Spark Lines -->
+          <path d="M44,14 L50,18 L56,14" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+        </svg>`,
+
+      "calculators": `
+        <svg viewBox="0 0 100 100" class="w-full h-full" aria-label="calculators">
+          <!-- Back Calculator -->
+          <g transform="translate(38, 12) rotate(8)">
+            <rect x="0" y="0" width="44" height="62" rx="7" fill="#64748b" stroke="#334155" stroke-width="2.5"/>
+            <rect x="6" y="7" width="32" height="14" rx="3" fill="#bbf7d0" stroke="#15803d" stroke-width="1.5"/>
+          </g>
+          <!-- Front Calculator -->
+          <g transform="translate(14, 24) rotate(-6)">
+            <rect x="0" y="0" width="48" height="66" rx="8" fill="#334155" stroke="#0f172a" stroke-width="3"/>
+            <rect x="7" y="8" width="34" height="14" rx="3" fill="#a7f3d0" stroke="#059669" stroke-width="1.5"/>
+            <text x="37" y="19" text-anchor="end" font-family="monospace" font-size="10" font-weight="700" fill="#065f46">123</text>
+            <!-- Button Grid -->
+            <g fill="#f8fafc">
+              <rect x="8" y="28" width="8" height="7" rx="1.5"/><rect x="20" y="28" width="8" height="7" rx="1.5"/><rect x="32" y="28" width="8" height="7" rx="1.5"/>
+              <rect x="8" y="39" width="8" height="7" rx="1.5"/><rect x="20" y="39" width="8" height="7" rx="1.5"/><rect x="32" y="39" width="8" height="7" rx="1.5"/>
+              <rect x="8" y="50" width="8" height="7" rx="1.5"/><rect x="20" y="50" width="8" height="7" rx="1.5"/>
+            </g>
+            <rect x="32" y="50" width="8" height="7" rx="1.5" fill="#f97316"/>
+          </g>
+        </svg>`,
+
+      "colored pencils": `
+        <svg viewBox="0 0 100 100" class="w-full h-full" aria-label="colored pencils">
+          <!-- 5 Sharpened Wooden Colored Pencils Fanned Side-by-Side -->
+          <!-- 1. Red Pencil -->
+          <g transform="translate(20, 56) rotate(-18)">
+            <rect x="-5.5" y="-12" width="11" height="44" fill="#ef4444" stroke="#991b1b" stroke-width="1.8"/>
+            <line x1="-1.5" y1="-12" x2="-1.5" y2="32" stroke="#fca5a5" stroke-width="1.5"/>
+            <polygon points="-5.5,-12 5.5,-12 0,-30" fill="#fde68a" stroke="#92400e" stroke-width="1.6" stroke-linejoin="round"/>
+            <polygon points="-2.2,-23 2.2,-23 0,-30" fill="#ef4444"/>
+          </g>
+          <!-- 2. Orange Pencil -->
+          <g transform="translate(35, 52) rotate(-9)">
+            <rect x="-5.5" y="-14" width="11" height="46" fill="#f97316" stroke="#9a3412" stroke-width="1.8"/>
+            <line x1="-1.5" y1="-14" x2="-1.5" y2="32" stroke="#fdba74" stroke-width="1.5"/>
+            <polygon points="-5.5,-14 5.5,-14 0,-32" fill="#fde68a" stroke="#92400e" stroke-width="1.6" stroke-linejoin="round"/>
+            <polygon points="-2.2,-25 2.2,-25 0,-32" fill="#f97316"/>
+          </g>
+          <!-- 3. Yellow Pencil -->
+          <g transform="translate(50, 50) rotate(0)">
+            <rect x="-5.5" y="-15" width="11" height="47" fill="#facc15" stroke="#a16207" stroke-width="1.8"/>
+            <line x1="-1.5" y1="-15" x2="-1.5" y2="32" stroke="#fef08a" stroke-width="1.5"/>
+            <polygon points="-5.5,-15 5.5,-15 0,-33" fill="#fde68a" stroke="#92400e" stroke-width="1.6" stroke-linejoin="round"/>
+            <polygon points="-2.2,-26 2.2,-26 0,-33" fill="#eab308"/>
+          </g>
+          <!-- 4. Green Pencil -->
+          <g transform="translate(65, 52) rotate(9)">
+            <rect x="-5.5" y="-14" width="11" height="46" fill="#22c55e" stroke="#15803d" stroke-width="1.8"/>
+            <line x1="-1.5" y1="-14" x2="-1.5" y2="32" stroke="#86efac" stroke-width="1.5"/>
+            <polygon points="-5.5,-14 5.5,-14 0,-32" fill="#fde68a" stroke="#92400e" stroke-width="1.6" stroke-linejoin="round"/>
+            <polygon points="-2.2,-25 2.2,-25 0,-32" fill="#16a34a"/>
+          </g>
+          <!-- 5. Blue Pencil -->
+          <g transform="translate(80, 56) rotate(18)">
+            <rect x="-5.5" y="-12" width="11" height="44" fill="#3b82f6" stroke="#1d4ed8" stroke-width="1.8"/>
+            <line x1="-1.5" y1="-12" x2="-1.5" y2="32" stroke="#93c5fd" stroke-width="1.5"/>
+            <polygon points="-5.5,-12 5.5,-12 0,-30" fill="#fde68a" stroke="#92400e" stroke-width="1.6" stroke-linejoin="round"/>
+            <polygon points="-2.2,-23 2.2,-23 0,-30" fill="#2563eb"/>
+          </g>
+          <!-- Neat Pencil Pack Pocket at bottom -->
+          <rect x="16" y="66" width="68" height="24" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+          <rect x="24" y="73" width="52" height="10" rx="3" fill="#fde68a"/>
+        </svg>`,
+
+      "rubber bands": `
+        <svg viewBox="0 0 100 100" class="w-full h-full" aria-label="rubber bands">
+          <ellipse cx="38" cy="40" rx="24" ry="12" transform="rotate(-22 38 40)" fill="none" stroke="#ef4444" stroke-width="6"/>
+          <ellipse cx="62" cy="46" rx="24" ry="12" transform="rotate(24 62 46)" fill="none" stroke="#22c55e" stroke-width="6"/>
+          <ellipse cx="48" cy="68" rx="26" ry="11" transform="rotate(-8 48 68)" fill="none" stroke="#f59e0b" stroke-width="6"/>
+        </svg>`,
+
+      "push pins": `
+        <svg viewBox="0 0 100 100" class="w-full h-full" aria-label="push pins">
+          <!-- Red Push Pin -->
+          <g transform="translate(32, 48) rotate(-25)">
+            <line x1="0" y1="12" x2="0" y2="32" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+            <ellipse cx="0" cy="12" rx="11" ry="5" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+            <rect x="-5" y="-6" width="10" height="18" rx="2" fill="#f87171" stroke="#991b1b" stroke-width="2"/>
+            <ellipse cx="0" cy="-6" rx="9" ry="4" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+          </g>
+          <!-- Blue Push Pin -->
+          <g transform="translate(68, 50) rotate(22)">
+            <line x1="0" y1="12" x2="0" y2="32" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+            <ellipse cx="0" cy="12" rx="11" ry="5" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/>
+            <rect x="-5" y="-6" width="10" height="18" rx="2" fill="#60a5fa" stroke="#1d4ed8" stroke-width="2"/>
+            <ellipse cx="0" cy="-6" rx="9" ry="4" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/>
+          </g>
+        </svg>`,
+
+      "paint brushes": `
+        <svg viewBox="0 0 100 100" class="w-full h-full" aria-label="paint brushes">
+          <!-- Brush 1 (Red Paint Tip) -->
+          <g transform="translate(36, 54) rotate(-20)">
+            <rect x="-4" y="-8" width="8" height="44" rx="4" fill="#d97706" stroke="#78350f" stroke-width="2"/>
+            <rect x="-4.5" y="-20" width="9" height="12" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+            <path d="M-5,-20 C-7,-32 0,-38 0,-38 C0,-38 7,-32 5,-20 Z" fill="#1e293b"/>
+            <path d="M-3,-28 C-2,-34 0,-38 0,-38 C0,-38 2,-34 3,-28 Z" fill="#ef4444"/>
+          </g>
+          <!-- Brush 2 (Blue Paint Tip) -->
+          <g transform="translate(64, 54) rotate(18)">
+            <rect x="-4" y="-8" width="8" height="44" rx="4" fill="#b45309" stroke="#78350f" stroke-width="2"/>
+            <rect x="-4.5" y="-20" width="9" height="12" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+            <path d="M-5,-20 C-7,-32 0,-38 0,-38 C0,-38 7,-32 5,-20 Z" fill="#1e293b"/>
+            <path d="M-3,-28 C-2,-34 0,-38 0,-38 C0,-38 2,-34 3,-28 Z" fill="#3b82f6"/>
+          </g>
+        </svg>`,
+
+      "staplers": `
+        <svg viewBox="0 0 100 100" class="w-full h-full" aria-label="staplers">
+          <!-- Blue Desktop Stapler -->
+          <rect x="14" y="68" width="72" height="12" rx="4" fill="#334155" stroke="#0f172a" stroke-width="2.5"/>
+          <rect x="20" y="62" width="54" height="7" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+          <path d="M18,54 C18,40 30,36 46,36 L82,48 L82,62 L18,62 Z" fill="#2563eb" stroke="#1e3a8a" stroke-width="3" stroke-linejoin="round"/>
+          <!-- Dark Accent -->
+          <rect x="66" y="54" width="12" height="8" rx="2" fill="#94a3b8"/>
+        </svg>`
+    };
+
+    function renderItemSVG(word, sizeClass = "w-20 h-20") {
+      const svg = ITEM_SVGS[word] || `<svg viewBox="0 0 100 100" class="w-full h-full"><circle cx="50" cy="50" r="40" fill="#e2e8f0"/></svg>`;
+      return `<div class="${sizeClass} inline-flex items-center justify-center shrink-0">${svg}</div>`;
+    }
+
+    /* =========================================================================
+       2. DATA: UNIT 1 (AT SCHOOL) — LET'S GO 3 (5TH EDITION)
+       ========================================================================= */
+
+    const VOCABULARY = [
+      // Snacks
+      { word: "popcorn", cat: "snacks" },
+      { word: "candy", cat: "snacks" },
+      { word: "peanuts", cat: "snacks" },
+      { word: "crackers", cat: "snacks" },
+      { word: "potato chips", cat: "snacks" },
+      { word: "grapes", cat: "snacks" },
+      // School Items (Let's Learn)
+      { word: "chalk", cat: "learn" },
+      { word: "paint", cat: "learn" },
+      { word: "tape", cat: "learn" },
+      { word: "scissors", cat: "learn" },
+      { word: "glue", cat: "learn" },
+      { word: "paper", cat: "learn" },
+      { word: "ribbon", cat: "learn" },
+      { word: "string", cat: "learn" },
+      // More School Items (Let's Learn More)
+      { word: "magnets", cat: "more" },
+      { word: "calculators", cat: "more" },
+      { word: "colored pencils", cat: "more" },
+      { word: "rubber bands", cat: "more" },
+      { word: "push pins", cat: "more" },
+      { word: "paint brushes", cat: "more" },
+      { word: "staplers", cat: "more" }
+    ];
+
+    const STAGES_META = [
+      { id: 1, title: "Vocabulary Quest", sub: "Snacks & School Supplies", icon: "🎒", color: "from-sky-400 to-blue-500", border: "border-sky-300", rewardName: "Cool Red Glasses" },
+      { id: 2, title: "Let's Talk Studio", sub: "Interactive Dialogue & Offers", icon: "💬", color: "from-amber-400 to-orange-500", border: "border-amber-300", rewardName: "Graduation Cap" },
+      { id: 3, title: "Grammar Lab", sub: "have / has & some / any", icon: "🧪", color: "from-emerald-400 to-teal-500", border: "border-emerald-300", rewardName: "Artist Paint Apron" },
+      { id: 4, title: "Classroom Detective", sub: "Does he/she...? & Do they...?", icon: "🕵️", color: "from-purple-400 to-indigo-500", border: "border-purple-300", rewardName: "Gold Star Medal" },
+      { id: 5, title: "Phonics & Story Finale", sub: "bl / gl / pl & Sam's Plant", icon: "🏆", color: "from-rose-400 to-pink-500", border: "border-rose-300", rewardName: "Big Black Butterfly Buddy" }
+    ];
+
+    const ACCESSORIES = [
+      { id: 'glasses', stage: 1, cost: 30, name: 'Cool Red Glasses', icon: '👓', desc: 'Complete Stage 1 or unlock for 30 coins' },
+      { id: 'cap', stage: 2, cost: 50, name: 'Graduation Cap', icon: '🎓', desc: 'Complete Stage 2 or unlock for 50 coins' },
+      { id: 'apron', stage: 3, cost: 70, name: 'Artist Paint Apron', icon: '🎨', desc: 'Complete Stage 3 or unlock for 70 coins' },
+      { id: 'medal', stage: 4, cost: 90, name: 'Gold Star Medal', icon: '🏅', desc: 'Complete Stage 4 or unlock for 90 coins' },
+      { id: 'butterfly', stage: 5, cost: 120, name: 'Big Black Butterfly Buddy', icon: '🦋', desc: 'Complete Stage 5 or unlock for 120 coins' }
+    ];
+
+    /* =========================================================================
+       3. STATE & PERSISTENCE
+       ========================================================================= */
+
+    let state = {
+      score: 0,
+      coins: 0,
+      streak: 0,
+      bestStreak: 0,
+      muted: false,
+      unlockedStage: 1,
+      stars: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+      completed: { 1: false, 2: false, 3: false, 4: false, 5: false },
+      bought: { glasses: false, cap: false, apron: false, medal: false, butterfly: false },
+      equipped: { glasses: false, cap: false, apron: false, medal: false, butterfly: false },
+      currentView: 'map',
+      activeStage: null,
+      qIndex: 0,
+      qTotal: 0,
+      qCorrect: 0,
+      qAnswered: false,
+      stageData: null
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem('letsgo3_u1_svg_v3');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state.score = parsed.score || 0;
+          state.coins = parsed.coins || 0;
+          state.bestStreak = parsed.bestStreak || 0;
+          state.unlockedStage = parsed.unlockedStage || 1;
+          state.stars = parsed.stars || { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+          state.completed = parsed.completed || { 1: false, 2: false, 3: false, 4: false, 5: false };
+          state.bought = parsed.bought || { glasses: false, cap: false, apron: false, medal: false, butterfly: false };
+          state.equipped = parsed.equipped || { glasses: false, cap: false, apron: false, medal: false, butterfly: false };
+        }
+      } catch (e) {}
+      updateHUD();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('letsgo3_u1_svg_v3', JSON.stringify({
+          score: state.score,
+          coins: state.coins,
+          bestStreak: state.bestStreak,
+          unlockedStage: state.unlockedStage,
+          stars: state.stars,
+          completed: state.completed,
+          bought: state.bought,
+          equipped: state.equipped
+        }));
+      } catch (e) {}
+    }
+
+    function updateHUD() {
+      const totalStars = Object.values(state.stars).reduce((a, b) => a + b, 0);
+      document.getElementById('hud-stars').textContent = `${totalStars}/15`;
+      document.getElementById('hud-coins').textContent = state.coins;
+      document.getElementById('hud-score').textContent = state.score;
+      document.getElementById('hud-streak').textContent = `${state.streak} (Best ${state.bestStreak})`;
+      document.getElementById('btn-mute').textContent = state.muted ? '🔇' : '🔊';
+    }
+
+    /* =========================================================================
+       4. AUDIO ENGINE (Web Speech API + Web Audio API SFX)
+       ========================================================================= */
+
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playSFX(type) {
+      if (state.muted) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        if (type === 'correct') {
+          [523.25, 659.25, 783.99].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.08);
+            gain.gain.setValueAtTime(0.14, now + i * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.25);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.08);
+            osc.stop(now + i * 0.08 + 0.26);
+          });
+        } else if (type === 'wrong') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(140, now + 0.24);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.27);
+        } else if (type === 'sparkle') {
+          [880, 1174.66, 1318.5, 1760].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.06);
+            gain.gain.setValueAtTime(0.1, now + i * 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.22);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.06);
+            osc.stop(now + i * 0.06 + 0.24);
+          });
+        } else if (type === 'win') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.11);
+            gain.gain.setValueAtTime(0.16, now + i * 0.11);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.42);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.11);
+            osc.stop(now + i * 0.11 + 0.44);
+          });
+        } else if (type === 'click') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(480, now);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        }
+      } catch (e) {}
+    }
+
+    function speak(text, rate = 0.92, onEnd = null) {
+      if (state.muted) {
+        if (onEnd) onEnd();
+        return;
+      }
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'en-US';
+          utter.rate = rate;
+          utter.pitch = 1.05;
+          if (onEnd) utter.onend = onEnd;
+          window.speechSynthesis.speak(utter);
+        } else if (onEnd) {
+          onEnd();
+        }
+      } catch (e) {
+        if (onEnd) onEnd();
+      }
+    }
+
+    function toggleMute() {
+      state.muted = !state.muted;
+      if (state.muted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+      updateHUD();
+      showToast(state.muted ? 'Sound Muted 🔇' : 'Sound On 🔊', 'bg-slate-800 text-white border-slate-600');
+    }
+
+    /* =========================================================================
+       5. CUSTOM SVG MASCOT & WARDROBE LOCKER
+       ========================================================================= */
+
+    function renderMascotSVG(sizeClass = "w-36 h-36") {
+      const eq = state.equipped;
+      return `
+        <svg viewBox="0 0 200 200" class="${sizeClass} drop-shadow-md select-none" aria-label="Classroom Mascot">
+          <circle cx="100" cy="105" r="82" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="4" />
+
+          <!-- Ears -->
+          <circle cx="54" cy="58" r="20" fill="#fbbf24" stroke="#b45309" stroke-width="4" />
+          <circle cx="54" cy="58" r="10" fill="#fde68a" />
+          <circle cx="146" cy="58" r="20" fill="#fbbf24" stroke="#b45309" stroke-width="4" />
+          <circle cx="146" cy="58" r="10" fill="#fde68a" />
+
+          <!-- Body -->
+          <path d="M55 158 C55 125, 145 125, 145 158 L140 182 C125 188, 75 188, 60 182 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="4" />
+
+          <!-- Accessory 3: Artist Paint Apron -->
+          ${eq.apron ? `
+            <g>
+              <path d="M72 136 L128 136 L134 182 C118 188, 82 188, 66 182 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="3" />
+              <rect x="82" y="156" width="36" height="18" rx="5" fill="#fef08a" stroke="#eab308" stroke-width="2" />
+              <circle cx="80" cy="146" r="5" fill="#f43f5e" />
+              <circle cx="116" cy="148" r="6" fill="#10b981" />
+              <circle cx="96" cy="144" r="4" fill="#3b82f6" />
+              <circle cx="122" cy="166" r="4.5" fill="#a855f7" />
+            </g>
+          ` : ''}
+
+          <!-- Accessory 4: Gold Star Medal -->
+          ${eq.medal ? `
+            <g>
+              <path d="M84 134 L100 156 L116 134" fill="none" stroke="#e11d48" stroke-width="6" stroke-linecap="round"/>
+              <circle cx="100" cy="162" r="13" fill="#facc15" stroke="#b45309" stroke-width="2.5"/>
+              <polygon points="100,153 103,159 109,160 104,164 106,170 100,167 94,170 96,164 91,160 97,159" fill="#fef9c3"/>
+            </g>
+          ` : ''}
+
+          <!-- Head -->
+          <circle cx="100" cy="96" r="52" fill="#fcd34d" stroke="#b45309" stroke-width="4" />
+          <ellipse cx="68" cy="108" rx="8" ry="5" fill="#fb7185" opacity="0.45" />
+          <ellipse cx="132" cy="108" rx="8" ry="5" fill="#fb7185" opacity="0.45" />
+
+          <!-- Eyes -->
+          <circle cx="80" cy="92" r="7" fill="#1e293b" />
+          <circle cx="78" cy="90" r="2.5" fill="#ffffff" />
+          <circle cx="120" cy="92" r="7" fill="#1e293b" />
+          <circle cx="118" cy="90" r="2.5" fill="#ffffff" />
+
+          <!-- Nose & Smile -->
+          <ellipse cx="100" cy="103" rx="6" ry="4" fill="#b45309" />
+          <path d="M88 113 Q100 124 112 113" fill="none" stroke="#92400e" stroke-width="4" stroke-linecap="round" />
+
+          <!-- Accessory 1: Cool Red Glasses -->
+          ${eq.glasses ? `
+            <g>
+              <rect x="61" y="80" width="34" height="24" rx="9" fill="#ffffff" fill-opacity="0.35" stroke="#e11d48" stroke-width="4.5" />
+              <rect x="105" y="80" width="34" height="24" rx="9" fill="#ffffff" fill-opacity="0.35" stroke="#e11d48" stroke-width="4.5" />
+              <line x1="95" y1="92" x2="105" y2="92" stroke="#e11d48" stroke-width="4.5" />
+              <line x1="48" y1="90" x2="61" y2="90" stroke="#e11d48" stroke-width="4" />
+              <line x1="139" y1="90" x2="152" y2="90" stroke="#e11d48" stroke-width="4" />
+            </g>
+          ` : ''}
+
+          <!-- Accessory 2: Graduation Cap -->
+          ${eq.cap ? `
+            <g>
+              <polygon points="100,24 152,44 100,62 48,44" fill="#1e293b" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M72 52 L72 64 Q100 72 128 64 L128 52" fill="#334155" stroke="#0f172a" stroke-width="2.5"/>
+              <line x1="142" y1="48" x2="146" y2="72" stroke="#facc15" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="146" cy="74" r="4" fill="#facc15"/>
+            </g>
+          ` : ''}
+
+          <!-- Accessory 5: Big Black Butterfly Buddy -->
+          ${eq.butterfly ? `
+            <g class="animate-flutter" transform="translate(18, 16)">
+              <ellipse cx="14" cy="18" rx="13" ry="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+              <ellipse cx="34" cy="18" rx="13" ry="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+              <ellipse cx="16" cy="30" rx="9" ry="7" fill="#334155" stroke="#38bdf8" stroke-width="1.5" />
+              <ellipse cx="32" cy="30" rx="9" ry="7" fill="#334155" stroke="#38bdf8" stroke-width="1.5" />
+              <rect x="22" y="12" width="4" height="24" rx="2" fill="#0f172a" />
+              <circle cx="14" cy="17" r="3" fill="#fbbf24" />
+              <circle cx="34" cy="17" r="3" fill="#fbbf24" />
+            </g>
+          ` : ''}
+        </svg>
+      `;
+    }
+
+    function isAccessoryUnlocked(acc) {
+      return state.completed[acc.stage] || state.bought[acc.id];
+    }
+
+    function openMascotModal() {
+      playSFX('click');
+      const modal = document.getElementById('mascot-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderMascotModalBody();
+    }
+
+    function closeMascotModal() {
+      const modal = document.getElementById('mascot-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleAccessoryClick(id) {
+      const acc = ACCESSORIES.find(a => a.id === id);
+      if (isAccessoryUnlocked(acc)) {
+        state.equipped[id] = !state.equipped[id];
+        playSFX(state.equipped[id] ? 'sparkle' : 'click');
+        saveState();
+        renderMascotModalBody();
+        if (state.currentView === 'map') renderMap();
+      } else if (state.coins >= acc.cost) {
+        state.coins -= acc.cost;
+        state.bought[id] = true;
+        state.equipped[id] = true;
+        playSFX('win');
+        updateHUD();
+        saveState();
+        renderMascotModalBody();
+        if (state.currentView === 'map') renderMap();
+        showToast(`Unlocked & equipped ${acc.name}! 🎉`, 'bg-amber-500 text-white border-amber-300');
+      }
+    }
+
+    function renderMascotModalBody() {
+      const body = document.getElementById('mascot-modal-body');
+      body.innerHTML = `
+        <div class="flex flex-col sm:flex-row items-center gap-6">
+          <div class="flex flex-col items-center bg-sky-50 border-4 border-sky-200 rounded-3xl p-5 shrink-0">
+            ${renderMascotSVG("w-44 h-44")}
+            <div class="mt-2 font-display font-bold text-slate-700 text-base">Sunny the Mascot</div>
+            <div class="text-xs font-extrabold text-amber-700 mt-1">🪙 Your Coins: ${state.coins}</div>
+          </div>
+
+          <div class="flex-1 w-full space-y-2.5">
+            ${ACCESSORIES.map(acc => {
+              const unlocked = isAccessoryUnlocked(acc);
+              const canBuy = !unlocked && state.coins >= acc.cost;
+              const active = state.equipped[acc.id];
+              return `
+                <button ${unlocked || canBuy ? `onclick="handleAccessoryClick('${acc.id}')"` : 'disabled'}
+                  class="w-full btn-3d p-3 rounded-2xl border-2 flex items-center justify-between gap-3 text-left transition
+                  ${!unlocked && !canBuy ? 'bg-slate-100 border-slate-200 text-slate-400' : canBuy ? 'bg-yellow-50 border-yellow-400 text-yellow-950' : active ? 'bg-amber-100 border-amber-400 text-amber-950' : 'bg-white border-slate-200 hover:border-amber-300 text-slate-800'}">
+                  <div class="flex items-center gap-3">
+                    <span class="text-2xl">${unlocked || canBuy ? acc.icon : '🔒'}</span>
+                    <div>
+                      <div class="font-extrabold text-sm">${acc.name}</div>
+                      <div class="text-xs font-semibold opacity-75">${unlocked ? (active ? 'Equipped!' : 'Tap to equip') : acc.desc}</div>
+                    </div>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-xl text-xs font-black shrink-0 ${!unlocked && !canBuy ? 'bg-slate-200 text-slate-500' : canBuy ? 'bg-yellow-400 text-yellow-950' : active ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-600'}">
+                    ${!unlocked ? (canBuy ? `Buy 🪙${acc.cost}` : 'Locked') : active ? 'ON ✓' : 'OFF'}
+                  </span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       6. TOAST, CONFETTI & SHUFFLE HELPERS
+       ========================================================================= */
+
+    function showToast(msg, classes = 'bg-sky-600 text-white border-sky-400') {
+      const box = document.getElementById('toast-box');
+      box.className = `fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl shadow-xl font-extrabold text-sm sm:text-base border-2 animate-pop ${classes}`;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2400);
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#38bdf8', '#fbbf24', '#34d399', '#fb7185', '#a78bfa', '#f97316'];
+      const particles = Array.from({ length: 115 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: Math.random() * 10 + 6,
+        h: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: Math.random() * 3.5 + 2.5,
+        vx: (Math.random() - 0.5) * 2.5,
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 8
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 150) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    // Fisher-Yates true random shuffle
+    function shuffleArray(array) {
+      const a = [...array];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // Guarantees Sentence Builder tiles are NEVER dealt already solved
+    function shuffleNotSolved(words) {
+      if (words.length <= 1) return [...words];
+      let arr = shuffleArray(words);
+      let tries = 0;
+      while (arr.every((w, i) => w.text === words[i].text) && tries < 12) {
+        arr = shuffleArray(words);
+        tries++;
+      }
+      return arr;
+    }
+
+    const OPTION_LABELS = ['A', 'B', 'C', 'D'];
+
+    /* =========================================================================
+       7. STUDY GUIDE MODAL (4 TABS, USING ITEM_SVGS)
+       ========================================================================= */
+
+    function openStudyGuide() {
+      playSFX('click');
+      const modal = document.getElementById('study-guide-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      switchGuideTab('words');
+    }
+
+    function closeStudyGuide() {
+      const modal = document.getElementById('study-guide-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function switchGuideTab(tab) {
+      document.querySelectorAll('.guide-tab').forEach(btn => {
+        btn.className = 'guide-tab px-4 py-2 rounded-xl font-extrabold text-sm whitespace-nowrap bg-white text-slate-700 hover:bg-emerald-100 transition';
+      });
+      document.getElementById(`tab-${tab}`).className = 'guide-tab px-4 py-2 rounded-xl font-extrabold text-sm whitespace-nowrap bg-emerald-500 text-white shadow transition';
+
+      const container = document.getElementById('guide-content');
+      if (tab === 'words') {
+        const cats = [
+          { key: 'snacks', title: 'Snacks' },
+          { key: 'learn', title: "School Items (Let's Learn)" },
+          { key: 'more', title: "More School Items (Let's Learn More)" }
+        ];
+        container.innerHTML = cats.map(c => `
+          <div>
+            <h3 class="font-display font-bold text-slate-800 mb-2.5 text-lg">${c.title}</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              ${VOCABULARY.filter(v => v.cat === c.key).map(v => `
+                <button onclick="speak('${v.word}')" class="flex items-center justify-between gap-2 bg-slate-50 hover:bg-sky-50 border-2 border-slate-200 hover:border-sky-300 rounded-2xl p-2.5 transition text-left">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    ${renderItemSVG(v.word, "w-12 h-12")}
+                    <span class="font-extrabold text-slate-800 text-sm leading-tight">${v.word}</span>
+                  </div>
+                  <span class="text-sky-600 text-sm shrink-0">🔊</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
+      } else if (tab === 'talk') {
+        const lines = [
+          { sp: "👧 Kate", text: "Oh, no! I don't have any potato chips." },
+          { sp: "👦 Andy", text: "I think I have some." },
+          { sp: "👧 Kate", text: "Really? Can I have some?" },
+          { sp: "👦 Andy", text: "Sure. Help yourself!" },
+          { sp: "👧 Kate", text: "Thanks! Do you want some grapes?" },
+          { sp: "👦 Andy", text: "Yes, please. Thanks!" }
+        ];
+        container.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex items-center justify-between bg-amber-50 border-2 border-amber-200 rounded-2xl p-3.5">
+              <span class="font-extrabold text-amber-900 text-sm">Unit 1 Conversation (Let's Talk)</span>
+              <button onclick="playFullDialogue()" class="btn-3d bg-amber-400 text-amber-950 font-black text-xs px-3.5 py-2 rounded-xl">🔊 Play Full Dialogue</button>
+            </div>
+            ${lines.map(l => `
+              <div class="flex items-center justify-between gap-3 bg-white border-2 border-slate-200 rounded-2xl p-3.5">
+                <div>
+                  <div class="text-xs font-extrabold text-sky-600">${l.sp}</div>
+                  <div class="font-extrabold text-slate-900 text-base">${l.text}</div>
+                </div>
+                <button onclick="speak(\`${l.text.replace(/'/g, "\\'")}\`)" class="shrink-0 w-9 h-9 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 flex items-center justify-center">🔊</button>
+              </div>
+            `).join('')}
+            <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4">
+              <div class="font-display font-bold text-sky-900 mb-2">Key Phrase</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm font-bold text-slate-700">
+                <div class="bg-white p-2.5 rounded-xl border border-sky-100">• Can I have some?</div>
+                <div class="bg-white p-2.5 rounded-xl border border-sky-100">• Sure. Help yourself!</div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (tab === 'grammar') {
+        container.innerHTML = `
+          <div class="space-y-4 text-sm">
+            <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4">
+              <h3 class="font-display font-bold text-emerald-900 text-base mb-2">1. Positive Sentences (use <span class="underline">some</span>)</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 font-bold text-slate-800">
+                <div class="bg-white p-3 rounded-xl border border-emerald-200"><span class="text-emerald-600">I / They have some</span> popcorn.</div>
+                <div class="bg-white p-3 rounded-xl border border-emerald-200"><span class="text-emerald-600">He / She has some</span> chalk.</div>
+              </div>
+            </div>
+            <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-4">
+              <h3 class="font-display font-bold text-rose-900 text-base mb-2">2. Negative Sentences (use <span class="underline">any</span>)</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 font-bold text-slate-800">
+                <div class="bg-white p-3 rounded-xl border border-rose-200"><span class="text-rose-600">I / They don't have any</span> candy.</div>
+                <div class="bg-white p-3 rounded-xl border border-rose-200"><span class="text-rose-600">He / She doesn't have any</span> glue.</div>
+              </div>
+            </div>
+            <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-4">
+              <h3 class="font-display font-bold text-purple-900 text-base mb-2">3. Questions & Short Answers</h3>
+              <div class="space-y-2 font-bold text-slate-800">
+                <div class="bg-white p-3 rounded-xl border border-purple-200"><strong>What does he/she have?</strong> → He/She has some chalk.</div>
+                <div class="bg-white p-3 rounded-xl border border-purple-200"><strong>Does he/she have any magnets?</strong> → Yes, he/she does. / No, he/she doesn't.</div>
+                <div class="bg-white p-3 rounded-xl border border-purple-200"><strong>Do they have any chalk?</strong> → Yes, they do. / No, they don't.</div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (tab === 'phonics') {
+        const blends = [
+          { b: 'bl', words: [{ w: 'black', i: '⬛' }, { w: 'blue', i: '🟦' }] },
+          { b: 'gl', words: [{ w: 'glass', i: '🥛' }, { w: 'glue', svg: 'glue' }] },
+          { b: 'pl', words: [{ w: 'plate', i: '🍽️' }, { w: 'plant', i: '🪴' }] }
+        ];
+        container.innerHTML = `
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              ${blends.map(g => `
+                <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4">
+                  <div class="font-display text-center text-2xl font-bold text-sky-600 bg-white rounded-xl py-1.5 mb-3 shadow-sm">${g.b}</div>
+                  <div class="space-y-2">
+                    ${g.words.map(x => `
+                      <button onclick="speak('${x.w}')" class="w-full flex items-center justify-between bg-white hover:bg-sky-100 p-2.5 rounded-xl border border-sky-100 transition font-extrabold text-slate-800">
+                        ${x.svg ? renderItemSVG(x.svg, "w-8 h-8") : `<span class="text-xl">${x.i}</span>`}
+                        <span>${x.w}</span>
+                        <span>🔊</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-4">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="font-display font-bold text-rose-900 text-base">🦋 Phonics Chant: Big Black Butterfly</h3>
+                <button onclick="readButterflyChant()" class="btn-3d bg-rose-500 text-white font-black text-xs px-3.5 py-2 rounded-xl">🔊 Listen</button>
+              </div>
+              <p class="font-bold text-slate-700 text-sm leading-relaxed">
+                Quick! Look at the big <strong>bl</strong>ack butterfly<br>
+                Dancing on the little green <strong>pl</strong>ant!<br>
+                Pick up your <strong>gl</strong>ass. Now he's on your <strong>pl</strong>ate!<br>
+                He's on your <strong>bl</strong>ue <strong>gl</strong>oves! He's beautiful!
+              </p>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function readButterflyChant() {
+      speak("Quick! Look at the big black butterfly, dancing on the little green plant! Pick up your glass. Now he's on your plate! He's on your blue gloves! He's beautiful!", 0.9);
+    }
+
+    /* =========================================================================
+       8. HOME SCREEN (ADVENTURE MAP + LIVE MASCOT)
+       ========================================================================= */
+    function goHome() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      playSFX('click');
+      state.currentView = 'map';
+      state.activeStage = null;
+      renderMap();
+    }
+
+    function handleLockedStageClick(btn, prevStageId) {
+      playSFX('wrong');
+      btn.classList.remove('animate-shake');
+      void btn.offsetWidth;
+      btn.classList.add('animate-shake');
+      showToast(`🔒 Complete Stage ${prevStageId} first!`, 'bg-slate-800 text-white border-slate-600');
+    }
+
+    function renderMap() {
+      const allDone = Object.values(state.completed).every(Boolean);
+      const app = document.getElementById('app');
+
+      app.innerHTML = `
+        <div class="animate-pop space-y-6">
+          <!-- Hero Card with Live Mascot -->
+          <div class="bg-white/95 rounded-3xl border-4 border-sky-300 p-5 sm:p-7 shadow-lg flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="text-center md:text-left space-y-2 flex-1">
+              <div class="inline-flex items-center gap-1.5 bg-sky-100 text-sky-800 text-xs font-black px-3 py-1 rounded-full">
+                <span>✨ Oxford Let's Go 3 • 5th Edition</span>
+              </div>
+              <h2 class="text-3xl sm:text-4xl font-bold text-slate-800">Unit 1: At School Adventure! 🎒</h2>
+              <p class="text-slate-600 font-bold text-sm sm:text-base">
+                Complete all 5 stages to master Unit 1 words, dialogues, grammar, phonics, and Sam's story—and unlock cool accessories for your mascot!
+              </p>
+              ${allDone ? `
+                <div class="pt-2">
+                  <button onclick="renderChampion()" class="btn-3d bg-gradient-to-r from-amber-400 to-orange-500 text-white font-black px-5 py-2.5 rounded-2xl text-sm">
+                    🏆 View Unit 1 Champion Trophy!
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Interactive Mascot Showcase -->
+            <div class="flex flex-col items-center bg-gradient-to-b from-sky-50 to-amber-50 border-4 border-amber-300 rounded-3xl p-4 shrink-0 cursor-pointer hover:scale-105 transition" onclick="openMascotModal()" title="Click to customize your mascot">
+              ${renderMascotSVG("w-32 h-32")}
+              <span class="mt-1.5 bg-amber-400 text-amber-950 font-black text-xs px-3 py-1 rounded-full shadow-sm">🧸 Customize Mascot</span>
+            </div>
+          </div>
+
+          <!-- 5-Stage Winding Adventure Path -->
+          <div class="relative space-y-4">
+            ${STAGES_META.map((st, idx) => {
+              const isUnlocked = st.id <= state.unlockedStage;
+              const earned = state.stars[st.id] || 0;
+              const isRight = idx % 2 === 1;
+              return `
+                <div class="flex ${isRight ? 'md:justify-end' : 'md:justify-start'}">
+                  <div class="w-full md:w-[82%] bg-white rounded-3xl border-4 ${isUnlocked ? st.border : 'border-slate-200'} p-5 shadow-md transition ${isUnlocked ? 'hover:-translate-y-1' : 'opacity-75'}">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div class="flex items-center gap-4">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br ${isUnlocked ? st.color : 'from-slate-300 to-slate-400'} flex items-center justify-center text-3xl shadow-inner shrink-0">
+                          ${isUnlocked ? st.icon : '🔒'}
+                        </div>
+                        <div>
+                          <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-xs font-black uppercase tracking-wider text-slate-400">Stage ${st.id} of 5</span>
+                            <span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${state.completed[st.id] ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">
+                              🎁 ${st.rewardName}
+                            </span>
+                          </div>
+                          <h3 class="text-xl font-bold text-slate-800">${st.title}</h3>
+                          <p class="text-sm font-bold text-slate-500">${st.sub}</p>
+                        </div>
+                      </div>
+
+                      <div class="flex sm:flex-col items-center justify-between sm:items-end gap-2">
+                        <div class="flex items-center gap-0.5 text-2xl bg-slate-50 px-3 py-1 rounded-xl border border-slate-200">
+                          ${[1, 2, 3].map(n => `<span class="${n <= earned ? 'text-amber-400' : 'text-slate-300'}">★</span>`).join('')}
+                        </div>
+                        <button
+                          ${isUnlocked
+                            ? `onclick="startStage(${st.id})"`
+                            : `onclick="handleLockedStageClick(this, ${st.id - 1})" title="Complete Stage ${st.id - 1} first!"`}
+                          class="btn-3d px-6 py-2.5 rounded-2xl font-black text-sm sm:text-base text-white bg-gradient-to-r ${isUnlocked ? st.color : 'from-slate-400 to-slate-500 cursor-not-allowed opacity-80'}">
+                          ${isUnlocked ? (state.completed[st.id] ? 'Play Again 🔄' : 'Play Stage 🚀') : 'Locked 🔒'}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       9. STAGE LAUNCHER & SHARED WRAPPER
+       ========================================================================= */
+
+    function startStage(stageId) {
+      playSFX('click');
+      state.currentView = 'stage';
+      state.activeStage = stageId;
+      state.qIndex = 0;
+      state.qCorrect = 0;
+      state.qAnswered = false;
+
+      if (stageId === 1) initStage1();
+      else if (stageId === 2) initStage2();
+      else if (stageId === 3) initStage3();
+      else if (stageId === 4) initStage4();
+      else if (stageId === 5) initStage5();
+    }
+
+    function renderStageWrapper(innerHTML, progressPct, stepText) {
+      const meta = STAGES_META.find(s => s.id === state.activeStage);
+      const app = document.getElementById('app');
+      app.innerHTML = `
+        <div class="animate-pop space-y-5">
+          <div class="bg-white/95 rounded-3xl border-4 ${meta.border} p-4 shadow-md">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <button onclick="goHome()" class="btn-3d bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm px-3.5 py-2 rounded-xl">
+                ← Back to Map
+              </button>
+              <div class="text-center">
+                <div class="font-display font-bold text-slate-800 text-sm sm:text-lg">${meta.icon} Stage ${meta.id}: ${meta.title}</div>
+                <div class="text-xs font-extrabold text-slate-500">${stepText}</div>
+              </div>
+              <div class="w-14 text-right font-black text-sky-600 text-sm">${Math.round(progressPct)}%</div>
+            </div>
+            <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+              <div class="h-full bg-gradient-to-r ${meta.color} transition-all duration-500 rounded-full" style="width: ${progressPct}%"></div>
+            </div>
+          </div>
+
+          <div class="bg-white/95 rounded-3xl border-4 border-white shadow-xl p-5 sm:p-7">
+            ${innerHTML}
+          </div>
+        </div>
+      `;
+    }
+
+    function recordAnswer(isCorrect) {
+      if (isCorrect) {
+        state.qCorrect++;
+        state.score += 10;
+        state.coins += 5;
+        state.streak++;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+        playSFX('correct');
+      } else {
+        state.streak = 0;
+        playSFX('wrong');
+      }
+      updateHUD();
+      saveState();
+    }
+
+    function finishStage() {
+      const acc = Math.round((state.qCorrect / state.qTotal) * 100);
+      let earnedStars = 1;
+      if (acc >= 85) earnedStars = 3;
+      else if (acc >= 60) earnedStars = 2;
+
+      const sid = state.activeStage;
+      const firstTimeComplete = !state.completed[sid];
+      if (earnedStars > (state.stars[sid] || 0)) state.stars[sid] = earnedStars;
+      state.completed[sid] = true;
+      if (sid < 5 && state.unlockedStage <= sid) state.unlockedStage = sid + 1;
+
+      const accObj = ACCESSORIES.find(a => a.stage === sid);
+      if (firstTimeComplete && accObj) {
+        state.equipped[accObj.id] = true;
+      }
+
+      const bonusCoins = earnedStars * 10;
+      state.score += earnedStars * 15;
+      state.coins += bonusCoins;
+      updateHUD();
+      saveState();
+      playSFX('win');
+      launchConfetti();
+
+      const meta = STAGES_META.find(s => s.id === sid);
+      const app = document.getElementById('app');
+      app.innerHTML = `
+        <div class="animate-pop bg-white rounded-3xl border-4 border-amber-300 shadow-2xl p-6 sm:p-10 text-center max-w-xl mx-auto space-y-6">
+          <div class="text-6xl animate-float">${earnedStars === 3 ? '🌟' : earnedStars === 2 ? '🎉' : '👏'}</div>
+          <div>
+            <h2 class="text-3xl font-bold text-slate-800">Stage ${sid} Complete!</h2>
+            <p class="text-slate-500 font-bold mt-1">${meta.title}</p>
+          </div>
+
+          <div class="flex justify-center gap-3 text-5xl">
+            ${[1, 2, 3].map(n => `<span class="${n <= earnedStars ? 'text-amber-400 drop-shadow' : 'text-slate-200'}">★</span>`).join('')}
+          </div>
+
+          <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 flex items-center justify-center gap-3">
+            <span class="text-3xl">${accObj.icon}</span>
+            <div class="text-left">
+              <div class="text-xs font-black uppercase text-amber-600">Mascot Reward Unlocked!</div>
+              <div class="font-extrabold text-amber-950">${accObj.name}</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3">
+              <div class="text-xs font-bold text-sky-700">Accuracy</div>
+              <div class="text-xl font-black text-sky-900">${acc}%</div>
+            </div>
+            <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3">
+              <div class="text-xs font-bold text-emerald-700">Correct</div>
+              <div class="text-xl font-black text-emerald-900">${state.qCorrect} / ${state.qTotal}</div>
+            </div>
+            <div class="bg-yellow-50 border-2 border-yellow-300 rounded-2xl p-3">
+              <div class="text-xs font-bold text-yellow-700">Bonus Coins</div>
+              <div class="text-xl font-black text-yellow-900">+${bonusCoins} 🪙</div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 pt-2">
+            <button onclick="startStage(${sid})" class="flex-1 btn-3d bg-slate-100 hover:bg-slate-200 text-slate-800 font-black py-3.5 rounded-2xl">
+              Play Again 🔄
+            </button>
+            ${sid < 5 ? `
+              <button onclick="startStage(${sid + 1})" class="flex-1 btn-3d bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-black py-3.5 rounded-2xl">
+                Next Stage 🚀
+              </button>
+            ` : `
+              <button onclick="renderChampion()" class="flex-1 btn-3d bg-gradient-to-r from-amber-400 to-orange-500 text-white font-black py-3.5 rounded-2xl">
+                Claim Trophy 🏆
+              </button>
+            `}
+          </div>
+          <button onclick="goHome()" class="text-sm font-extrabold text-slate-500 hover:text-slate-700 underline">Back to Adventure Map</button>
+        </div>
+      `;
+    }
+
+    function renderChampion() {
+      playSFX('win');
+      launchConfetti();
+      const totalStars = Object.values(state.stars).reduce((a, b) => a + b, 0);
+      const app = document.getElementById('app');
+      app.innerHTML = `
+        <div class="animate-pop bg-gradient-to-b from-amber-50 to-white rounded-3xl border-4 border-amber-400 shadow-2xl p-7 sm:p-10 text-center max-w-xl mx-auto space-y-6">
+          <div class="flex justify-center">${renderMascotSVG("w-40 h-40")}</div>
+          <div>
+            <div class="text-sm font-black uppercase tracking-wider text-amber-600 mb-1">Unit 1 Master!</div>
+            <h2 class="text-3xl sm:text-4xl font-bold text-slate-800">Congratulations, Champion! 🏆</h2>
+            <p class="text-slate-600 font-bold mt-2">You completed all 5 stages of Let's Go 3 • Unit 1: At School!</p>
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div class="bg-amber-100 border-2 border-amber-300 rounded-2xl p-3">
+              <div class="text-xs font-extrabold text-amber-800">Stars</div>
+              <div class="text-2xl font-black text-amber-700 mt-1">⭐ ${totalStars}/15</div>
+            </div>
+            <div class="bg-sky-100 border-2 border-sky-300 rounded-2xl p-3">
+              <div class="text-xs font-extrabold text-sky-800">Score</div>
+              <div class="text-2xl font-black text-sky-700 mt-1">🎯 ${state.score}</div>
+            </div>
+            <div class="bg-rose-100 border-2 border-rose-300 rounded-2xl p-3">
+              <div class="text-xs font-extrabold text-rose-800">Best Streak</div>
+              <div class="text-2xl font-black text-rose-700 mt-1">🔥 ${state.bestStreak}</div>
+            </div>
+          </div>
+          <button onclick="goHome()" class="w-full btn-3d bg-gradient-to-r from-sky-400 to-blue-600 text-white font-black py-4 rounded-2xl text-lg">
+            Back to Adventure Map 🗺️
+          </button>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       10. STAGE 1: VOCABULARY QUEST (11 Picture+Audio Quiz + 1 Six-Pair Match = 12)
+       Explicitly includes "chalk" and "colored pencils" so users see them right away!
+       ========================================================================= */
+
+    function initStage1() {
+      const mustInclude = ["chalk", "colored pencils"];
+      const mustItems = VOCABULARY.filter(v => mustInclude.includes(v.word));
+      const otherItems = shuffleArray(VOCABULARY.filter(v => !mustInclude.includes(v.word))).slice(0, 9);
+      const quizItems = shuffleArray([...mustItems, ...otherItems]);
+
+      const quizRounds = quizItems.map(item => {
+        const distractors = shuffleArray(VOCABULARY.filter(v => v.word !== item.word)).slice(0, 3);
+        return { type: 'quiz', item, options: shuffleArray([item, ...distractors]) };
+      });
+
+      // 6-Pair Matching Round (explicitly includes chalk & colored pencils + 4 random items)
+      const matchOthers = shuffleArray(VOCABULARY.filter(v => !mustInclude.includes(v.word))).slice(0, 4);
+      const matchRound = { type: 'match', pairs: shuffleArray([...mustItems, ...matchOthers]) };
+
+      const questions = [...quizRounds, matchRound];
+      state.stageData = { questions, matchLeft: null, matchRight: null, matchedWords: [], matchSelectedIcon: null, matchSelectedWord: null, matchMistake: false };
+      state.qTotal = questions.length; // 12 rounds
+      renderStage1();
+    }
+
+    function renderStage1() {
+      const q = state.stageData.questions[state.qIndex];
+      const pct = (state.qIndex / state.qTotal) * 100;
+
+      if (q.type === 'quiz') {
+        const html = `
+          <div class="text-center space-y-5">
+            <div class="text-sm font-extrabold text-slate-500">Part A: Look at the illustration, listen, and choose the right word!</div>
+            <div class="inline-flex flex-col items-center justify-center bg-sky-50 border-4 border-sky-200 rounded-3xl px-10 py-6 shadow-inner">
+              <div class="mb-3 animate-float">${renderItemSVG(q.item.word, "w-32 h-32")}</div>
+              <button onclick="speak('${q.item.word}')" class="btn-3d bg-sky-500 hover:bg-sky-600 text-white font-extrabold px-5 py-2 rounded-2xl text-sm flex items-center gap-2">
+                <span>🔊</span> <span>Listen</span>
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+              ${q.options.map((opt, i) => `
+                <button id="s1-opt-${i}" onclick="answerStage1Quiz(${i})" class="btn-3d bg-white hover:bg-sky-50 border-2 border-slate-200 hover:border-sky-400 rounded-2xl p-4 text-xl font-extrabold text-slate-800 flex items-center gap-3">
+                  <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 text-sm font-black flex items-center justify-center shrink-0">${OPTION_LABELS[i]}</span>
+                  <span class="flex-1 text-left">${opt.word}</span>
+                </button>
+              `).join('')}
+            </div>
+            <div id="s1-feedback" class="hidden rounded-2xl p-4 font-extrabold text-sm sm:text-base"></div>
+          </div>
+        `;
+        renderStageWrapper(html, pct, `Round ${state.qIndex + 1} of ${state.qTotal} • Picture Quiz`);
+        speak(q.item.word);
+      } else {
+        if (!state.stageData.matchLeft) {
+          state.stageData.matchLeft = shuffleArray(q.pairs);
+          state.stageData.matchRight = shuffleArray(q.pairs);
+          state.stageData.matchedWords = [];
+          state.stageData.matchSelectedIcon = null;
+          state.stageData.matchSelectedWord = null;
+          state.stageData.matchMistake = false;
+        }
+        const { matchLeft, matchRight, matchedWords, matchSelectedIcon, matchSelectedWord } = state.stageData;
+        const html = `
+          <div class="space-y-5">
+            <div class="text-center">
+              <span class="inline-block bg-amber-100 text-amber-800 text-xs font-black px-3 py-1 rounded-full mb-1">Part B: 6-Pair Matching Mini-Game 🧩</span>
+              <p class="text-sm font-bold text-slate-600">Match each picture on the left with its English word on the right!</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3 sm:gap-5">
+              <!-- Picture Column -->
+              <div class="space-y-2.5">
+                ${matchLeft.map(p => {
+                  const isMatched = matchedWords.includes(p.word);
+                  const isSel = matchSelectedIcon === p.word;
+                  return `
+                    <button ${isMatched ? 'disabled' : `onclick="selectMatch('icon', '${p.word}')"`}
+                      class="w-full btn-3d p-2 rounded-2xl border-2 flex items-center justify-center gap-2 transition
+                      ${isMatched ? 'bg-emerald-100 border-emerald-400' : isSel ? 'bg-amber-300 border-amber-500 scale-[1.02]' : 'bg-white border-slate-200 hover:border-amber-400'}">
+                      ${renderItemSVG(p.word, "w-14 h-14")}
+                      ${isMatched ? '<span class="text-lg">✅</span>' : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+              <!-- Word Column -->
+              <div class="space-y-2.5">
+                ${matchRight.map(p => {
+                  const isMatched = matchedWords.includes(p.word);
+                  const isSel = matchSelectedWord === p.word;
+                  return `
+                    <button ${isMatched ? 'disabled' : `onclick="selectMatch('word', '${p.word}')"`}
+                      class="w-full h-[74px] btn-3d px-3 rounded-2xl border-2 font-extrabold text-sm sm:text-lg transition
+                      ${isMatched ? 'bg-emerald-100 border-emerald-400 text-emerald-700' : isSel ? 'bg-sky-500 border-sky-600 text-white scale-[1.02]' : 'bg-white border-slate-200 hover:border-sky-400 text-slate-800'}">
+                      ${p.word} ${isMatched ? '✅' : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+        renderStageWrapper(html, pct, `Round ${state.qIndex + 1} of ${state.qTotal} • Matching Pairs`);
+      }
+    }
+
+    function answerStage1Quiz(idx) {
+      if (state.qAnswered) return;
+      state.qAnswered = true;
+      const q = state.stageData.questions[state.qIndex];
+      const chosen = q.options[idx];
+      const isRight = chosen.word === q.item.word;
+      recordAnswer(isRight);
+
+      q.options.forEach((opt, i) => {
+        const btn = document.getElementById(`s1-opt-${i}`);
+        btn.disabled = true;
+        if (opt.word === q.item.word) btn.className = 'btn-3d bg-emerald-500 border-2 border-emerald-600 rounded-2xl p-4 text-xl font-extrabold text-white flex items-center gap-3';
+        else if (i === idx && !isRight) btn.className = 'btn-3d bg-rose-500 border-2 border-rose-600 rounded-2xl p-4 text-xl font-extrabold text-white animate-shake flex items-center gap-3';
+      });
+
+      const fb = document.getElementById('s1-feedback');
+      fb.classList.remove('hidden');
+      fb.className = `rounded-2xl p-4 font-extrabold text-sm sm:text-base border-2 flex flex-wrap items-center justify-between gap-2 ${isRight ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-rose-100 text-rose-900 border-rose-300'}`;
+      fb.innerHTML = `<span>${isRight ? `Awesome! 🎉 That's "${q.item.word}".` : `Good try! The answer is "${q.item.word}".`}</span>
+        <button onclick="nextStage1()" class="btn-3d bg-slate-800 text-white px-5 py-2 rounded-xl text-sm">Next →</button>`;
+    }
+
+    function selectMatch(side, word) {
+      if (side === 'word') {
+        state.stageData.matchSelectedWord = word;
+        speak(word);
+      } else {
+        state.stageData.matchSelectedIcon = word;
+        playSFX('click');
+      }
+
+      if (state.stageData.matchSelectedIcon && state.stageData.matchSelectedWord) {
+        if (state.stageData.matchSelectedIcon === state.stageData.matchSelectedWord) {
+          playSFX('correct');
+          state.stageData.matchedWords.push(word);
+          state.stageData.matchSelectedIcon = null;
+          state.stageData.matchSelectedWord = null;
+          if (state.stageData.matchedWords.length === 6) {
+            recordAnswer(!state.stageData.matchMistake);
+            showToast('All 6 pairs matched! 🎉', 'bg-emerald-600 text-white border-emerald-400');
+            setTimeout(() => {
+              state.stageData.matchLeft = null;
+              nextStage1();
+            }, 850);
+          }
+        } else {
+          playSFX('wrong');
+          state.stageData.matchMistake = true;
+          showToast('Oops! Try another pair ❌', 'bg-rose-600 text-white border-rose-400');
+          state.stageData.matchSelectedIcon = null;
+          state.stageData.matchSelectedWord = null;
+        }
+      }
+      renderStage1();
+    }
+
+    function nextStage1() {
+      state.qAnswered = false;
+      state.qIndex++;
+      if (state.qIndex >= state.qTotal) finishStage();
+      else renderStage1();
+    }
+
+    /* =========================================================================
+       11. STAGE 2: LET'S TALK STUDIO (6-Bubble Comic + 3 Mini-Dialogues)
+       ========================================================================= */
+
+    function initStage2() {
+      const steps = [
+        {
+          mode: 'comic',
+          speakerA: { name: 'Kate', avatar: '👧', text: "Oh, no! I don't have any potato chips." },
+          correct: "I think I have some.",
+          options: shuffleArray(["I think I have some.", "It's a sunny day!", "He's my teacher.", "What time is it?"]),
+          explain: 'When your friend has no snacks, say: "I think I have some."'
+        },
+        {
+          mode: 'comic',
+          speakerA: { name: 'Kate', avatar: '👧', text: "Really? Can I have some?" },
+          correct: "Sure. Help yourself!",
+          options: shuffleArray(["Sure. Help yourself!", "No, I don't like school.", "Goodbye! See you later.", "She has some chalk."]),
+          explain: '"Sure. Help yourself!" is a polite way to share your snacks.'
+        },
+        {
+          mode: 'comic',
+          speakerA: { name: 'Kate', avatar: '👧', text: "Thanks! Do you want some grapes?" },
+          correct: "Yes, please. Thanks!",
+          options: shuffleArray(["Yes, please. Thanks!", "What time is it?", "I have a new game!", "Does he have any glue?"]),
+          explain: 'Accept a friendly offer with: "Yes, please. Thanks!"'
+        },
+        {
+          mode: 'mini',
+          itemWord: 'popcorn',
+          prompt: "Your friend has popcorn. How do you politely ask for some?",
+          speakerA: { name: 'Andy', avatar: '👦', text: "I have some popcorn!" },
+          correct: "Can I have some?",
+          options: shuffleArray(["Can I have some?", "Do you have any glue?", "Where is the chalk?", "No, she doesn't."]),
+          explain: 'Use "Can I have some?" to ask politely for a snack.'
+        },
+        {
+          mode: 'mini',
+          itemWord: 'crackers',
+          prompt: "Your friend offers you some crackers. What do you say?",
+          speakerA: { name: 'Jenny', avatar: '👧', text: "Do you want some crackers?" },
+          correct: "Yes, please. Thanks!",
+          options: shuffleArray(["Yes, please. Thanks!", "He has some chalk.", "No, she doesn't.", "I don't have any tape."]),
+          explain: 'Say "Yes, please. Thanks!" when you want some.'
+        },
+        {
+          mode: 'mini',
+          itemWord: 'peanuts',
+          prompt: "Scott asks for some of your peanuts. Share them politely!",
+          speakerA: { name: 'Scott', avatar: '👦', text: "Can I have some peanuts?" },
+          correct: "Sure. Help yourself!",
+          options: shuffleArray(["Sure. Help yourself!", "I don't have any candy.", "What does he have?", "They have some string."]),
+          explain: '"Sure. Help yourself!" means yes, go ahead and take some!'
+        }
+      ];
+
+      state.stageData = { steps, comicHistory: [] };
+      state.qTotal = steps.length;
+      renderStage2();
+    }
+
+    function renderStage2() {
+      const step = state.stageData.steps[state.qIndex];
+      const pct = (state.qIndex / state.qTotal) * 100;
+
+      const html = `
+        <div class="space-y-5">
+          ${step.mode === 'comic' ? `
+            <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-black text-amber-800 bg-amber-200 px-3 py-1 rounded-full">Unit 1 Comic Strip (Let's Talk) 💬</span>
+              <button onclick="playFullDialogue(true)" class="btn-3d bg-amber-400 hover:bg-amber-500 text-amber-950 font-black text-xs px-3.5 py-1.5 rounded-xl">🔊 Play Full Dialogue</button>
+            </div>
+            <div class="space-y-2.5">
+              ${state.stageData.comicHistory.map((h, idx) => `
+                <div id="comic-b-${idx * 2}" class="flex items-start gap-2.5 transition">
+                  <div class="text-3xl">${h.aAvatar}</div>
+                  <div class="bg-sky-100 border-2 border-sky-200 rounded-2xl rounded-tl-none p-3 flex-1">
+                    <div class="text-xs font-extrabold text-sky-700">${h.aName}</div>
+                    <div class="font-extrabold text-slate-800">${h.aText}</div>
+                  </div>
+                </div>
+                <div id="comic-b-${idx * 2 + 1}" class="flex items-start gap-2.5 flex-row-reverse transition">
+                  <div class="text-3xl">👦</div>
+                  <div class="bg-emerald-100 border-2 border-emerald-200 rounded-2xl rounded-tr-none p-3 flex-1 text-right">
+                    <div class="text-xs font-extrabold text-emerald-700">You (Andy)</div>
+                    <div class="font-extrabold text-emerald-950">${h.bText}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : `
+            <div class="bg-orange-50 border-2 border-orange-200 rounded-2xl p-4 flex flex-col items-center gap-2 text-center">
+              ${renderItemSVG(step.itemWord, "w-20 h-20")}
+              <div class="font-extrabold text-orange-950 text-sm sm:text-base">${step.prompt}</div>
+            </div>
+          `}
+
+          <div class="flex items-center gap-3 bg-sky-50 border-2 border-sky-300 rounded-2xl p-4 shadow-sm">
+            <div class="text-4xl shrink-0">${step.speakerA.avatar}</div>
+            <div class="flex-1">
+              <div class="text-xs font-extrabold text-sky-700">${step.speakerA.name} says:</div>
+              <div class="text-lg sm:text-xl font-extrabold text-slate-900">${step.speakerA.text}</div>
+            </div>
+            <button onclick="speak(\`${step.speakerA.text.replace(/'/g, "\\'")}\`)" class="btn-3d bg-sky-500 text-white w-11 h-11 rounded-2xl flex items-center justify-center text-xl shrink-0">🔊</button>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="text-xs font-extrabold text-slate-500 uppercase">Choose your response:</div>
+            ${step.options.map((opt, i) => `
+              <button id="s2-opt-${i}" onclick="answerStage2(${i})" class="w-full btn-3d bg-white hover:bg-amber-50 border-2 border-slate-200 hover:border-amber-400 rounded-2xl p-4 text-left text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 text-sm font-black flex items-center justify-center shrink-0">${OPTION_LABELS[i]}</span>
+                <span class="flex-1">${opt}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <div id="s2-feedback" class="hidden rounded-2xl p-4 font-extrabold text-sm sm:text-base"></div>
+        </div>
+      `;
+
+      renderStageWrapper(html, pct, `Dialogue ${state.qIndex + 1} of ${state.qTotal}`);
+      speak(step.speakerA.text);
+    }
+
+    function answerStage2(idx) {
+      if (state.qAnswered) return;
+      state.qAnswered = true;
+      const step = state.stageData.steps[state.qIndex];
+      const chosen = step.options[idx];
+      const isRight = chosen === step.correct;
+      recordAnswer(isRight);
+      speak(step.correct);
+
+      step.options.forEach((opt, i) => {
+        const btn = document.getElementById(`s2-opt-${i}`);
+        btn.disabled = true;
+        if (opt === step.correct) btn.className = 'w-full btn-3d bg-emerald-500 border-2 border-emerald-600 rounded-2xl p-4 text-left text-base sm:text-lg font-extrabold text-white flex items-center gap-3';
+        else if (i === idx && !isRight) btn.className = 'w-full btn-3d bg-rose-500 border-2 border-rose-600 rounded-2xl p-4 text-left text-base sm:text-lg font-extrabold text-white animate-shake flex items-center gap-3';
+      });
+
+      if (step.mode === 'comic') {
+        state.stageData.comicHistory.push({
+          aAvatar: step.speakerA.avatar,
+          aName: step.speakerA.name,
+          aText: step.speakerA.text,
+          bText: step.correct
+        });
+      }
+
+      const fb = document.getElementById('s2-feedback');
+      fb.classList.remove('hidden');
+      fb.className = `rounded-2xl p-4 font-extrabold text-sm sm:text-base border-2 flex flex-wrap items-center justify-between gap-2 ${isRight ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-rose-100 text-rose-900 border-rose-300'}`;
+      fb.innerHTML = `<span>${isRight ? 'Great job! 🎉' : 'Nice try! 💡'} ${step.explain}</span>
+        <button onclick="nextStage2()" class="btn-3d bg-slate-800 text-white px-5 py-2 rounded-xl text-sm shrink-0">Continue →</button>`;
+    }
+
+    function playFullDialogue(highlight = false) {
+      const lines = [
+        "Oh, no! I don't have any potato chips.",
+        "I think I have some.",
+        "Really? Can I have some?",
+        "Sure. Help yourself!",
+        "Thanks! Do you want some grapes?",
+        "Yes, please. Thanks!"
+      ];
+      let i = 0;
+      function playNext() {
+        document.querySelectorAll('[id^="comic-b-"]').forEach(el => el.classList.remove('ring-4', 'ring-amber-400', 'rounded-2xl'));
+        if (i >= lines.length) return;
+        if (highlight) {
+          const el = document.getElementById(`comic-b-${i}`);
+          if (el) el.classList.add('ring-4', 'ring-amber-400', 'rounded-2xl');
+        }
+        speak(lines[i], 0.9, () => {
+          i++;
+          setTimeout(playNext, 300);
+        });
+      }
+      playNext();
+      showToast('Playing full dialogue... 🎧', 'bg-amber-500 text-white border-amber-300');
+    }
+
+    function nextStage2() {
+      state.qAnswered = false;
+      state.qIndex++;
+      if (state.qIndex >= state.qTotal) finishStage();
+      else renderStage2();
+    }
+
+    /* =========================================================================
+       12. STAGE 3: GRAMMAR LAB (6 Fill-in-Blank with ITEM_SVGS + 4 Scramble)
+       ========================================================================= */
+
+    function initStage3() {
+      const questions = [
+        {
+          type: 'fill', charIcon: '👦', has: true, itemWord: 'chalk',
+          before: 'He', after: 'some chalk.',
+          correct: 'has', options: shuffleArray(['has', 'have', "doesn't", "don't"]),
+          fullEn: 'He has some chalk.',
+          tip: 'Use "has" with He / She in positive sentences.'
+        },
+        {
+          type: 'fill', charIcon: '👧', has: false, itemWord: 'glue',
+          before: "She doesn't have", after: 'glue.',
+          correct: 'any', options: shuffleArray(['any', 'some', 'has', 'have']),
+          fullEn: "She doesn't have any glue.",
+          tip: 'Use "any" in negative sentences!'
+        },
+        {
+          type: 'fill', charIcon: '👫', has: true, itemWord: 'colored pencils',
+          before: 'They', after: 'some colored pencils.',
+          correct: 'have', options: shuffleArray(['have', 'has', "doesn't", 'any']),
+          fullEn: 'They have some colored pencils.',
+          tip: 'Use "have" with I / They.'
+        },
+        {
+          type: 'fill', charIcon: '👦', has: false, itemWord: 'paint',
+          before: 'He', after: 'have any paint.',
+          correct: "doesn't", options: shuffleArray(["doesn't", "don't", 'has', 'have']),
+          fullEn: "He doesn't have any paint.",
+          tip: 'Use "doesn\'t have any" with He / She.'
+        },
+        {
+          type: 'fill', charIcon: '👫', has: false, itemWord: 'paper',
+          before: 'They', after: 'have any paper.',
+          correct: "don't", options: shuffleArray(["don't", "doesn't", 'has', 'some']),
+          fullEn: "They don't have any paper.",
+          tip: 'Use "don\'t have any" with They.'
+        },
+        {
+          type: 'fill', charIcon: '👧', has: true, itemWord: 'ribbon',
+          before: 'She has', after: 'ribbon.',
+          correct: 'some', options: shuffleArray(['some', 'any', "don't", 'have']),
+          fullEn: 'She has some ribbon.',
+          tip: 'Use "some" in positive sentences!'
+        },
+        // 4 Click-to-Arrange Sentence Builders
+        {
+          type: 'build', charIcon: '👦', itemWord: 'chalk', prompt: 'Build the question: Ask what the boy has.',
+          correctWords: ['What', 'does', 'he', 'have?'],
+          tip: 'Question pattern: What + does + he/she + have?'
+        },
+        {
+          type: 'build', charIcon: '👧', itemWord: 'tape', prompt: 'Build the sentence: The girl has tape.',
+          correctWords: ['She', 'has', 'some', 'tape.'],
+          tip: 'Positive pattern: She + has + some + item.'
+        },
+        {
+          type: 'build', charIcon: '🧒', itemWord: 'candy', prompt: 'Build the sentence: You have no candy.',
+          correctWords: ['I', "don't", 'have', 'any', 'candy.'],
+          tip: 'Negative pattern: I + don\'t + have + any + item.'
+        },
+        {
+          type: 'build', charIcon: '👦', itemWord: 'scissors', prompt: 'Build the sentence: The boy has no scissors.',
+          correctWords: ['He', "doesn't", 'have', 'any', 'scissors.'],
+          tip: 'Negative pattern: He + doesn\'t + have + any + item.'
+        }
+      ];
+
+      state.stageData = { questions, tipOpen: true, builtWords: [], poolWords: [] };
+      state.qTotal = questions.length;
+      renderStage3();
+    }
+
+    function toggleGrammarTip() {
+      state.stageData.tipOpen = !state.stageData.tipOpen;
+      renderStage3();
+    }
+
+    function renderStage3() {
+      const q = state.stageData.questions[state.qIndex];
+      const pct = (state.qIndex / state.qTotal) * 100;
+
+      const tipBox = `
+        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl overflow-hidden mb-5">
+          <button onclick="toggleGrammarTip()" class="w-full px-4 py-2.5 flex items-center justify-between font-extrabold text-emerald-900 text-xs sm:text-sm">
+            <span>💡 Grammar Tip (Tap to show/hide)</span>
+            <span>${state.stageData.tipOpen ? '▲' : '▼'}</span>
+          </button>
+          ${state.stageData.tipOpen ? `
+            <div class="px-4 pb-3 text-xs sm:text-sm text-emerald-950 font-bold space-y-1 border-t border-emerald-200 pt-2">
+              <div>✅ <strong>Positive:</strong> I / They <u>have some</u> ... &nbsp;|&nbsp; He / She <u>has some</u> ...</div>
+              <div>❌ <strong>Negative:</strong> I / They <u>don't have any</u> ... &nbsp;|&nbsp; He / She <u>doesn't have any</u> ...</div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      let bodyHTML = '';
+      if (q.type === 'fill') {
+        bodyHTML = `
+          <div class="text-center space-y-5">
+            <div class="inline-flex items-center gap-4 bg-slate-50 border-2 border-slate-200 rounded-3xl px-6 py-4">
+              <div class="text-5xl">${q.charIcon}</div>
+              <div class="text-xl sm:text-2xl font-black px-3 py-1 rounded-xl ${q.has ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${q.has ? '✅ HAS' : '❌ NO'}</div>
+              ${renderItemSVG(q.itemWord, "w-20 h-20")}
+            </div>
+            <div class="text-xl sm:text-2xl font-extrabold text-slate-800 bg-sky-50 border-2 border-sky-200 rounded-2xl py-4 px-3">
+              ${q.before} <span class="inline-block border-b-4 border-sky-400 px-4 text-sky-600">______</span> ${q.after}
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              ${q.options.map((opt, i) => `
+                <button id="s3-opt-${i}" onclick="answerStage3Fill(${i})" class="btn-3d bg-white hover:bg-emerald-50 border-2 border-slate-200 hover:border-emerald-400 rounded-2xl p-4 text-lg font-extrabold text-slate-800 flex items-center gap-3">
+                  <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 text-sm font-black flex items-center justify-center shrink-0">${OPTION_LABELS[i]}</span>
+                  <span class="flex-1 text-left">${opt}</span>
+                </button>
+              `).join('')}
+            </div>
+            <div id="s3-feedback" class="hidden rounded-2xl p-4 font-extrabold text-sm sm:text-base"></div>
+          </div>
+        `;
+      } else {
+        if (!state.stageData.poolWords.length && !state.stageData.builtWords.length) {
+          state.stageData.poolWords = shuffleNotSolved(q.correctWords.map((w, idx) => ({ id: idx, text: w })));
+        }
+        bodyHTML = `
+          <div class="text-center space-y-5">
+            <div class="flex flex-col items-center gap-2">
+              <span class="inline-block bg-teal-100 text-teal-800 text-xs font-black px-3 py-1 rounded-full">Sentence Builder 🧩</span>
+              <div class="flex items-center gap-3 bg-slate-50 border-2 border-slate-200 rounded-2xl px-5 py-2">
+                <span class="text-4xl">${q.charIcon}</span>
+                ${renderItemSVG(q.itemWord, "w-16 h-16")}
+              </div>
+              <div class="font-extrabold text-slate-700 text-sm sm:text-base">${q.prompt}</div>
+            </div>
+
+            <div class="min-h-[68px] bg-sky-50 border-2 border-dashed border-sky-300 rounded-2xl p-3 flex flex-wrap items-center justify-center gap-2">
+              ${state.stageData.builtWords.length === 0
+                ? `<span class="text-slate-400 text-sm font-bold">Tap word tiles below to build the sentence...</span>`
+                : state.stageData.builtWords.map((w, i) => `
+                    <button onclick="removeBuiltWord(${i})" class="btn-3d bg-sky-500 text-white font-extrabold px-4 py-2 rounded-xl text-base sm:text-lg">${w.text}</button>
+                  `).join('')}
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+              ${state.stageData.poolWords.map((w, i) => `
+                <button onclick="addBuiltWord(${i})" class="btn-3d bg-white hover:bg-amber-50 border-2 border-slate-300 text-slate-800 font-extrabold px-4 py-2.5 rounded-xl text-base sm:text-lg">${w.text}</button>
+              `).join('')}
+            </div>
+
+            <div class="flex justify-center pt-1">
+              <button onclick="checkStage3Build()" ${state.stageData.poolWords.length > 0 || state.qAnswered ? 'disabled' : ''} class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-black px-8 py-3 rounded-2xl">
+                Check Sentence ✅
+              </button>
+            </div>
+            <div id="s3-feedback" class="hidden rounded-2xl p-4 font-extrabold text-sm sm:text-base"></div>
+          </div>
+        `;
+      }
+
+      renderStageWrapper(tipBox + bodyHTML, pct, `Challenge ${state.qIndex + 1} of ${state.qTotal} • Grammar Lab`);
+    }
+
+    function answerStage3Fill(idx) {
+      if (state.qAnswered) return;
+      state.qAnswered = true;
+      const q = state.stageData.questions[state.qIndex];
+      const chosen = q.options[idx];
+      const isRight = chosen === q.correct;
+      recordAnswer(isRight);
+      speak(q.fullEn);
+
+      q.options.forEach((opt, i) => {
+        const btn = document.getElementById(`s3-opt-${i}`);
+        btn.disabled = true;
+        if (opt === q.correct) btn.className = 'btn-3d bg-emerald-500 border-2 border-emerald-600 rounded-2xl p-4 text-lg font-extrabold text-white flex items-center gap-3';
+        else if (i === idx && !isRight) btn.className = 'btn-3d bg-rose-500 border-2 border-rose-600 rounded-2xl p-4 text-lg font-extrabold text-white animate-shake flex items-center gap-3';
+      });
+
+      const fb = document.getElementById('s3-feedback');
+      fb.classList.remove('hidden');
+      fb.className = `rounded-2xl p-4 font-extrabold text-sm sm:text-base border-2 flex flex-wrap items-center justify-between gap-2 ${isRight ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-rose-100 text-rose-900 border-rose-300'}`;
+      fb.innerHTML = `<span class="text-left">${isRight ? 'Correct! 🎉' : 'Good try! 💡'} ${q.tip}</span>
+        <button onclick="nextStage3()" class="btn-3d bg-slate-800 text-white px-5 py-2 rounded-xl text-sm shrink-0">Next →</button>`;
+    }
+
+    function addBuiltWord(poolIdx) {
+      if (state.qAnswered) return;
+      playSFX('click');
+      const [item] = state.stageData.poolWords.splice(poolIdx, 1);
+      state.stageData.builtWords.push(item);
+      renderStage3();
+    }
+
+    function removeBuiltWord(builtIdx) {
+      if (state.qAnswered) return;
+      playSFX('click');
+      const [item] = state.stageData.builtWords.splice(builtIdx, 1);
+      state.stageData.poolWords.push(item);
+      renderStage3();
+    }
+
+    function checkStage3Build() {
+      if (state.qAnswered) return;
+      state.qAnswered = true;
+      const q = state.stageData.questions[state.qIndex];
+      const userSentence = state.stageData.builtWords.map(w => w.text).join(' ');
+      const correctSentence = q.correctWords.join(' ');
+      const isRight = userSentence === correctSentence;
+      recordAnswer(isRight);
+      speak(correctSentence);
+
+      const fb = document.getElementById('s3-feedback');
+      fb.classList.remove('hidden');
+      fb.className = `rounded-2xl p-4 font-extrabold text-sm sm:text-base border-2 flex flex-wrap items-center justify-between gap-2 ${isRight ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-rose-100 text-rose-900 border-rose-300'}`;
+      fb.innerHTML = `<span class="text-left">${isRight ? 'Perfect sentence! 🎉' : `Correct sentence: "${correctSentence}" —`} ${q.tip}</span>
+        <button onclick="nextStage3()" class="btn-3d bg-slate-800 text-white px-5 py-2 rounded-xl text-sm shrink-0">Next →</button>`;
+    }
+
+    function nextStage3() {
+      state.qAnswered = false;
+      state.stageData.builtWords = [];
+      state.stageData.poolWords = [];
+      state.qIndex++;
+      if (state.qIndex >= state.qTotal) finishStage();
+      else renderStage3();
+    }
+
+    /* =========================================================================
+       13. STAGE 4: CLASSROOM DETECTIVE (8 Visual Inspection Rounds with ITEM_SVGS)
+       ========================================================================= */
+
+    function initStage4() {
+      const questions = [
+        {
+          ownerIcon: '👧', ownerLabel: "Kate's Supply Box (She)",
+          items: ['magnets', 'colored pencils', 'staplers'],
+          questionEn: "Does she have any colored pencils?",
+          correct: "Yes, she does.",
+          options: shuffleArray(["Yes, she does.", "No, she doesn't.", "Yes, he does.", "No, they don't."]),
+          tip: "Look inside Kate's box—there are colored pencils! So: Yes, she does."
+        },
+        {
+          ownerIcon: '👦', ownerLabel: "Andy's Supply Box (He)",
+          items: ['scissors', 'rubber bands', 'paint brushes'],
+          questionEn: "Does he have any calculators?",
+          correct: "No, he doesn't.",
+          options: shuffleArray(["Yes, he does.", "No, he doesn't.", "No, she doesn't.", "Yes, they do."]),
+          tip: "There are no calculators in Andy's box! So: No, he doesn't."
+        },
+        {
+          ownerIcon: '👧', ownerLabel: "Jenny's Supply Box (She)",
+          items: ['chalk', 'paper', 'scissors'],
+          questionEn: "Does she have any glue?",
+          correct: "No, she doesn't.",
+          options: shuffleArray(["Yes, she does.", "No, she doesn't.", "No, he doesn't.", "No, they don't."]),
+          tip: "Jenny has chalk, paper, and scissors—no glue! So: No, she doesn't."
+        },
+        {
+          ownerIcon: '👦', ownerLabel: "Scott's Supply Box (He)",
+          items: ['paint brushes', 'paint', 'magnets'],
+          questionEn: "Does he have any magnets?",
+          correct: "Yes, he does.",
+          options: shuffleArray(["Yes, he does.", "No, he doesn't.", "Yes, she does.", "Yes, they do."]),
+          tip: "Scott has magnets in his box! So: Yes, he does."
+        },
+        {
+          ownerIcon: '👫', ownerLabel: "Classmates' Table (They)",
+          items: ['chalk', 'push pins', 'ribbon'],
+          questionEn: "Do they have any chalk?",
+          correct: "Yes, they do.",
+          options: shuffleArray(["Yes, they do.", "No, they don't.", "Yes, he does.", "Yes, she does."]),
+          tip: "There is chalk on their table! Use: Yes, they do."
+        },
+        {
+          ownerIcon: '👫', ownerLabel: "Classmates' Table (They)",
+          items: ['calculators', 'string', 'tape'],
+          questionEn: "Do they have any glue?",
+          correct: "No, they don't.",
+          options: shuffleArray(["Yes, they do.", "No, they don't.", "No, he doesn't.", "No, she doesn't."]),
+          tip: "There is no glue on their table! Use: No, they don't."
+        },
+        {
+          ownerIcon: '👫', ownerLabel: "Classmates' Table (They)",
+          items: ['glue', 'rubber bands', 'scissors'],
+          questionEn: "What do they have?",
+          correct: "They have some glue.",
+          options: shuffleArray(["They have some glue.", "They don't have any glue.", "He has some glue.", "They has some glue."]),
+          tip: "Use 'They have some...' for two or more people."
+        },
+        {
+          ownerIcon: '👫', ownerLabel: "Classmates' Table (They)",
+          items: ['ribbon', 'scissors', 'staplers'],
+          questionEn: "Look at the table. Which sentence is true?",
+          correct: "They don't have any tape.",
+          options: shuffleArray(["They don't have any tape.", "They have some tape.", "They doesn't have any tape.", "She has some tape."]),
+          tip: "There is no tape on the table: They don't have any tape."
+        }
+      ];
+
+      state.stageData = { questions };
+      state.qTotal = questions.length;
+      renderStage4();
+    }
+
+    function renderStage4() {
+      const q = state.stageData.questions[state.qIndex];
+      const pct = (state.qIndex / state.qTotal) * 100;
+
+      const html = `
+        <div class="space-y-5 text-center">
+          <div class="bg-amber-50 border-4 border-amber-300 rounded-3xl p-4 sm:p-5 max-w-lg mx-auto shadow-inner">
+            <div class="flex items-center justify-center gap-2 font-display font-bold text-amber-950 text-lg mb-3">
+              <span class="text-3xl">${q.ownerIcon}</span>
+              <span>${q.ownerLabel}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              ${q.items.map(word => `
+                <div class="bg-white rounded-2xl p-2.5 border-2 border-amber-200 shadow-sm flex flex-col items-center">
+                  ${renderItemSVG(word, "w-16 h-16")}
+                  <div class="text-xs font-extrabold text-slate-700 mt-1">${word}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="flex items-center justify-center gap-2.5 bg-purple-50 border-2 border-purple-200 rounded-2xl p-4">
+            <div class="text-xl sm:text-2xl font-extrabold text-purple-950">${q.questionEn}</div>
+            <button onclick="speak('${q.questionEn}')" class="btn-3d bg-purple-500 text-white w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0">🔊</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${q.options.map((opt, i) => `
+              <button id="s4-opt-${i}" onclick="answerStage4(${i})" class="btn-3d bg-white hover:bg-purple-50 border-2 border-slate-200 hover:border-purple-400 rounded-2xl p-4 text-lg font-extrabold text-slate-800 flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-purple-100 text-purple-800 text-sm font-black flex items-center justify-center shrink-0">${OPTION_LABELS[i]}</span>
+                <span class="flex-1 text-left">${opt}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div id="s4-feedback" class="hidden rounded-2xl p-4 font-extrabold text-sm sm:text-base"></div>
+        </div>
+      `;
+
+      renderStageWrapper(html, pct, `Case ${state.qIndex + 1} of ${state.qTotal} • Classroom Detective`);
+      speak(q.questionEn);
+    }
+
+    function answerStage4(idx) {
+      if (state.qAnswered) return;
+      state.qAnswered = true;
+      const q = state.stageData.questions[state.qIndex];
+      const chosen = q.options[idx];
+      const isRight = chosen === q.correct;
+      recordAnswer(isRight);
+      speak(q.correct);
+
+      q.options.forEach((opt, i) => {
+        const btn = document.getElementById(`s4-opt-${i}`);
+        btn.disabled = true;
+        if (opt === q.correct) btn.className = 'btn-3d bg-emerald-500 border-2 border-emerald-600 rounded-2xl p-4 text-lg font-extrabold text-white flex items-center gap-3';
+        else if (i === idx && !isRight) btn.className = 'btn-3d bg-rose-500 border-2 border-rose-600 rounded-2xl p-4 text-lg font-extrabold text-white animate-shake flex items-center gap-3';
+      });
+
+      const fb = document.getElementById('s4-feedback');
+      fb.classList.remove('hidden');
+      fb.className = `rounded-2xl p-4 font-extrabold text-sm sm:text-base border-2 flex flex-wrap items-center justify-between gap-2 ${isRight ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-rose-100 text-rose-900 border-rose-300'}`;
+      fb.innerHTML = `<span class="text-left">${isRight ? 'Super Detective! 🎉' : 'Look closely! 💡'} ${q.tip}</span>
+        <button onclick="nextStage4()" class="btn-3d bg-slate-800 text-white px-5 py-2 rounded-xl text-sm shrink-0">Next →</button>`;
+    }
+
+    function nextStage4() {
+      state.qAnswered = false;
+      state.qIndex++;
+      if (state.qIndex >= state.qTotal) finishStage();
+      else renderStage4();
+    }
+
+    /* =========================================================================
+       14. STAGE 5: PHONICS (bl/gl/pl) & SAM'S PLANT (CUSTOM SVG PANELS)
+       ========================================================================= */
+
+    const SAMS_PLANT_SVGS = [
+      // Panel 1: Little green plant, glass pot, blue plate
+      `<svg viewBox="0 0 220 120" class="w-60 h-32 mx-auto">
+        <rect x="10" y="95" width="200" height="14" rx="5" fill="#d97706"/>
+        <!-- Blue Plate -->
+        <ellipse cx="62" cy="94" rx="34" ry="8" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2.5"/>
+        <!-- Glass Pot -->
+        <polygon points="96,52 134,52 128,94 102,94" fill="#e0f2fe" fill-opacity="0.7" stroke="#38bdf8" stroke-width="2.5"/>
+        <!-- Little Green Plant -->
+        <line x1="168" y1="94" x2="168" y2="62" stroke="#15803d" stroke-width="4" stroke-linecap="round"/>
+        <ellipse cx="158" cy="68" rx="10" ry="6" transform="rotate(-25 158 68)" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+        <ellipse cx="178" cy="64" rx="10" ry="6" transform="rotate(25 178 64)" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+      </svg>`,
+      // Panel 2: Plant in glass pot on blue plate
+      `<svg viewBox="0 0 220 120" class="w-60 h-32 mx-auto">
+        <rect x="10" y="95" width="200" height="14" rx="5" fill="#d97706"/>
+        <ellipse cx="110" cy="94" rx="44" ry="9" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2.5"/>
+        <polygon points="88,52 132,52 126,92 94,92" fill="#e0f2fe" fill-opacity="0.75" stroke="#38bdf8" stroke-width="2.5"/>
+        <polygon points="91,68 129,68 126,92 94,92" fill="#78350f"/>
+        <line x1="110" y1="68" x2="110" y2="34" stroke="#15803d" stroke-width="4" stroke-linecap="round"/>
+        <ellipse cx="98" cy="44" rx="12" ry="7" transform="rotate(-25 98 44)" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+        <ellipse cx="122" cy="40" rx="12" ry="7" transform="rotate(25 122 40)" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+      </svg>`,
+      // Panel 3: Big plant, cracked glass pot, no glue!
+      `<svg viewBox="0 0 220 120" class="w-60 h-32 mx-auto">
+        <rect x="10" y="95" width="200" height="14" rx="5" fill="#d97706"/>
+        <ellipse cx="96" cy="94" rx="42" ry="9" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2.5"/>
+        <polygon points="74,54 118,54 112,92 80,92" fill="#e0f2fe" fill-opacity="0.8" stroke="#38bdf8" stroke-width="2.5"/>
+        <!-- Crack! -->
+        <polyline points="96,54 90,68 102,78 94,92" fill="none" stroke="#1e293b" stroke-width="3"/>
+        <!-- Big Overgrown Plant -->
+        <circle cx="96" cy="34" r="22" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/>
+        <circle cx="78" cy="40" r="14" fill="#16a34a"/>
+        <circle cx="114" cy="40" r="14" fill="#16a34a"/>
+        <!-- Crossed-out Glue -->
+        <g transform="translate(148, 36)">
+          <rect x="6" y="16" width="26" height="34" rx="5" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+          <polygon points="15,4 23,4 25,16 13,16" fill="#f97316"/>
+          <circle cx="19" cy="30" r="22" fill="none" stroke="#ef4444" stroke-width="4"/>
+          <line x1="4" y1="15" x2="34" y2="45" stroke="#ef4444" stroke-width="4"/>
+        </g>
+      </svg>`,
+      // Panel 4: Plant in big black pot!
+      `<svg viewBox="0 0 220 120" class="w-60 h-32 mx-auto">
+        <rect x="10" y="95" width="200" height="14" rx="5" fill="#d97706"/>
+        <!-- Big Black Pot -->
+        <polygon points="66,48 154,48 144,96 76,96" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+        <rect x="62" y="42" width="96" height="10" rx="4" fill="#334155" stroke="#0f172a" stroke-width="2.5"/>
+        <!-- Happy Big Green Plant -->
+        <circle cx="110" cy="24" r="18" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/>
+        <circle cx="90" cy="32" r="14" fill="#16a34a"/>
+        <circle cx="130" cy="32" r="14" fill="#16a34a"/>
+      </svg>`
+    ];
+
+    function initStage5() {
+      const phonics = shuffleArray([
+        { word: 'black', rest: 'ack', blend: 'bl', icon: '⬛' },
+        { word: 'blue', rest: 'ue', blend: 'bl', icon: '🟦' },
+        { word: 'glass', rest: 'ass', blend: 'gl', icon: '🥛' },
+        { word: 'glue', rest: 'ue', blend: 'gl', svg: 'glue' },
+        { word: 'plate', rest: 'ate', blend: 'pl', icon: '🍽️' },
+        { word: 'plant', rest: 'ant', blend: 'pl', icon: '🪴' }
+      ]).map(p => ({
+        ...p,
+        options: shuffleArray(['bl', 'gl', 'pl', 'cl'])
+      }));
+
+      const storyQuestions = [
+        {
+          qEn: "1. What color is the plate?",
+          correct: "blue",
+          options: shuffleArray(["blue", "black", "green", "red"]),
+          tip: 'In panel 1: "He has a glass pot and a blue plate."'
+        },
+        {
+          qEn: "2. Does Sam have any glue?",
+          correct: "No, he doesn't.",
+          options: shuffleArray(["Yes, he does.", "No, he doesn't.", "Yes, she does.", "No, they don't."]),
+          tip: 'In panel 3: "Oh, no! Sam doesn\'t have any glue!"'
+        },
+        {
+          qEn: "3. Is the black pot big or little?",
+          correct: "big",
+          options: shuffleArray(["big", "little", "blue", "glass"]),
+          tip: 'In panel 4: "The black pot is big!"'
+        },
+        {
+          qEn: '4. Unit Review: "Can I have some popcorn?"',
+          correct: "Sure. Help yourself!",
+          options: shuffleArray(["Sure. Help yourself!", "No, she doesn't.", "He has some chalk.", "What does he have?"]),
+          tip: '"Sure. Help yourself!" is the polite answer to "Can I have some?"'
+        },
+        {
+          qEn: "5. Unit Review: They ______ ______ scissors.",
+          correct: "don't have any",
+          options: shuffleArray(["don't have any", "doesn't have any", "have any", "has some"]),
+          tip: 'Use "don\'t have any" with They in negative sentences.'
+        }
+      ];
+
+      state.stageData = {
+        phonics,
+        storyQuestions,
+        phase: 'phonics',
+        subIdx: 0,
+        storyPanel: 0
+      };
+      state.qTotal = phonics.length + storyQuestions.length;
+      renderStage5();
+    }
+
+    function renderStage5() {
+      const sd = state.stageData;
+      const done = sd.phase === 'phonics' ? sd.subIdx : (sd.phase === 'storyRead' ? sd.phonics.length : sd.phonics.length + sd.subIdx);
+      const pct = (done / state.qTotal) * 100;
+
+      if (sd.phase === 'phonics') {
+        const item = sd.phonics[sd.subIdx];
+        const html = `
+          <div class="text-center space-y-5">
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <span class="bg-rose-100 text-rose-800 text-xs font-black px-3 py-1 rounded-full">Part A: Phonics (bl / gl / pl) 🔤</span>
+              <button onclick="readButterflyChant()" class="bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-black px-3 py-1 rounded-full transition">🦋 Listen to Butterfly Chant</button>
+            </div>
+            <p class="text-sm font-bold text-slate-600">Listen to the word and pick the starting blend!</p>
+
+            <div class="inline-flex flex-col items-center bg-rose-50 border-4 border-rose-200 rounded-3xl px-12 py-6">
+              <div class="mb-2">${item.svg ? renderItemSVG(item.svg, "w-24 h-24") : `<div class="text-7xl">${item.icon}</div>`}</div>
+              <div class="font-display text-3xl font-bold text-slate-800 tracking-wide mb-3">
+                <span class="text-rose-500 border-b-4 border-rose-400 px-2">__</span>${item.rest}
+              </div>
+              <button onclick="speak('${item.word}')" class="btn-3d bg-rose-500 text-white font-extrabold px-5 py-2 rounded-xl text-sm flex items-center gap-1.5">
+                <span>🔊</span> <span>Listen</span>
+              </button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-lg mx-auto">
+              ${item.options.map((b, i) => `
+                <button id="s5-b-${b}" onclick="answerStage5Phonics('${b}')" class="btn-3d bg-white hover:bg-rose-50 border-2 border-slate-200 hover:border-rose-400 rounded-2xl py-4 px-3 font-display text-2xl font-bold text-slate-800 flex items-center justify-center gap-2">
+                  <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-700 text-xs font-black flex items-center justify-center">${OPTION_LABELS[i]}</span>
+                  <span>${b}</span>
+                </button>
+              `).join('')}
+            </div>
+            <div id="s5-feedback" class="hidden rounded-2xl p-4 font-extrabold text-sm sm:text-base"></div>
+          </div>
+        `;
+        renderStageWrapper(html, pct, `Phonics ${sd.subIdx + 1} of ${sd.phonics.length}`);
+        speak(item.word);
+      } else if (sd.phase === 'storyRead') {
+        const panels = [
+          { num: 1, bg: "from-sky-50 to-blue-50", text: "Sam has a little green plant. He has a glass pot and a blue plate." },
+          { num: 2, bg: "from-emerald-50 to-teal-50", text: "He puts the plant in the glass pot. He puts the pot on the blue plate." },
+          { num: 3, bg: "from-amber-50 to-orange-50", text: "The plant is big. Oh, no! Sam doesn't have any glue!" },
+          { num: 4, bg: "from-purple-50 to-pink-50", text: "Sam puts the plant in a black pot. The black pot is big!" }
+        ];
+        const p = panels[sd.storyPanel];
+        const html = `
+          <div class="space-y-5 text-center">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4">
+              <div class="text-left">
+                <span class="text-xs font-black text-emerald-700">Part B: Interactive Story 📖</span>
+                <h3 class="font-display text-2xl font-bold text-emerald-950">Sam's Plant</h3>
+              </div>
+              <div class="flex gap-1.5">
+                ${panels.map((_, i) => `
+                  <button onclick="setStoryPanel(${i})" class="w-9 h-9 rounded-xl font-black text-sm transition ${i === sd.storyPanel ? 'bg-emerald-500 text-white shadow' : 'bg-white text-slate-600 border border-emerald-200'}">${i + 1}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="bg-gradient-to-br ${p.bg} border-4 border-slate-200 rounded-3xl p-6 sm:p-8 space-y-4">
+              <div>${SAMS_PLANT_SVGS[sd.storyPanel]}</div>
+              <p class="font-display text-xl sm:text-2xl font-bold text-slate-800 leading-relaxed max-w-xl mx-auto">${p.text}</p>
+              <button onclick="speak(\`${p.text.replace(/'/g, "\\'")}\`, 0.88)" class="btn-3d bg-sky-500 hover:bg-sky-600 text-white font-black px-5 py-2.5 rounded-2xl text-sm inline-flex items-center gap-2">
+                <span>🔊</span> <span>Read Aloud</span>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+              <button onclick="setStoryPanel(${sd.storyPanel - 1})" ${sd.storyPanel === 0 ? 'disabled' : ''} class="btn-3d bg-slate-100 text-slate-700 font-extrabold px-5 py-3 rounded-2xl">← Previous</button>
+              ${sd.storyPanel < 3 ? `
+                <button onclick="setStoryPanel(${sd.storyPanel + 1})" class="btn-3d bg-emerald-500 text-white font-black px-6 py-3 rounded-2xl">Next Panel →</button>
+              ` : `
+                <button onclick="startStoryQuiz()" class="btn-3d bg-gradient-to-r from-rose-400 to-pink-500 text-white font-black px-6 py-3 rounded-2xl">Start Final Quiz 🚀</button>
+              `}
+            </div>
+          </div>
+        `;
+        renderStageWrapper(html, pct, `Story: Sam's Plant (Panel ${sd.storyPanel + 1} of 4)`);
+        speak(p.text, 0.88);
+      } else {
+        const sq = sd.storyQuestions[sd.subIdx];
+        const html = `
+          <div class="text-center space-y-5">
+            <span class="inline-block bg-pink-100 text-pink-800 text-xs font-black px-3 py-1 rounded-full">Part C: Final Unit Quiz 🏆</span>
+            <div class="bg-pink-50 border-2 border-pink-200 rounded-2xl p-5 flex items-center justify-center gap-3">
+              <div class="text-xl sm:text-2xl font-extrabold text-slate-900">${sq.qEn}</div>
+              <button onclick="speak(\`${sq.qEn.replace(/'/g, "\\'")}\`)" class="btn-3d bg-pink-500 text-white w-10 h-10 rounded-xl flex items-center justify-center shrink-0">🔊</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl mx-auto">
+              ${sq.options.map((opt, i) => `
+                <button id="s5-sq-${i}" onclick="answerStage5Story(${i})" class="w-full btn-3d bg-white hover:bg-pink-50 border-2 border-slate-200 hover:border-pink-400 rounded-2xl p-4 text-lg font-extrabold text-slate-800 flex items-center gap-3">
+                  <span class="w-8 h-8 rounded-xl bg-pink-100 text-pink-800 text-sm font-black flex items-center justify-center shrink-0">${OPTION_LABELS[i]}</span>
+                  <span class="flex-1 text-left">${opt}</span>
+                </button>
+              `).join('')}
+            </div>
+            <div id="s5-feedback" class="hidden rounded-2xl p-4 font-extrabold text-sm sm:text-base"></div>
+          </div>
+        `;
+        renderStageWrapper(html, pct, `Final Quiz ${sd.subIdx + 1} of ${sd.storyQuestions.length}`);
+      }
+    }
+
+    function answerStage5Phonics(blend) {
+      if (state.qAnswered) return;
+      state.qAnswered = true;
+      const item = state.stageData.phonics[state.stageData.subIdx];
+      const isRight = blend === item.blend;
+      recordAnswer(isRight);
+      speak(item.word);
+
+      item.options.forEach(b => {
+        const btn = document.getElementById(`s5-b-${b}`);
+        btn.disabled = true;
+        if (b === item.blend) btn.className = 'btn-3d bg-emerald-500 border-2 border-emerald-600 rounded-2xl py-4 px-3 font-display text-2xl font-bold text-white flex items-center justify-center gap-2';
+        else if (b === blend && !isRight) btn.className = 'btn-3d bg-rose-500 border-2 border-rose-600 rounded-2xl py-4 px-3 font-display text-2xl font-bold text-white animate-shake flex items-center justify-center gap-2';
+      });
+
+      const fb = document.getElementById('s5-feedback');
+      fb.classList.remove('hidden');
+      fb.className = `rounded-2xl p-4 font-extrabold text-sm sm:text-base border-2 flex flex-wrap items-center justify-between gap-2 ${isRight ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-rose-100 text-rose-900 border-rose-300'}`;
+      fb.innerHTML = `<span>${isRight ? 'Awesome! 🎉' : 'Nice try!'} The word is "${item.word}".</span>
+        <button onclick="nextStage5Phonics()" class="btn-3d bg-slate-800 text-white px-5 py-2 rounded-xl text-sm">Next →</button>`;
+    }
+
+    function nextStage5Phonics() {
+      state.qAnswered = false;
+      state.stageData.subIdx++;
+      if (state.stageData.subIdx >= state.stageData.phonics.length) {
+        state.stageData.phase = 'storyRead';
+        state.stageData.storyPanel = 0;
+      }
+      renderStage5();
+    }
+
+    function setStoryPanel(idx) {
+      if (idx < 0 || idx > 3) return;
+      playSFX('click');
+      state.stageData.storyPanel = idx;
+      renderStage5();
+    }
+
+    function startStoryQuiz() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      playSFX('click');
+      state.stageData.phase = 'storyQuiz';
+      state.stageData.subIdx = 0;
+      state.qAnswered = false;
+      renderStage5();
+    }
+
+    function answerStage5Story(idx) {
+      if (state.qAnswered) return;
+      state.qAnswered = true;
+      const sq = state.stageData.storyQuestions[state.stageData.subIdx];
+      const chosen = sq.options[idx];
+      const isRight = chosen === sq.correct;
+      recordAnswer(isRight);
+      speak(sq.correct);
+
+      sq.options.forEach((opt, i) => {
+        const btn = document.getElementById(`s5-sq-${i}`);
+        btn.disabled = true;
+        if (opt === sq.correct) btn.className = 'w-full btn-3d bg-emerald-500 border-2 border-emerald-600 rounded-2xl p-4 text-lg font-extrabold text-white flex items-center gap-3';
+        else if (i === idx && !isRight) btn.className = 'w-full btn-3d bg-rose-500 border-2 border-rose-600 rounded-2xl p-4 text-lg font-extrabold text-white animate-shake flex items-center gap-3';
+      });
+
+      const fb = document.getElementById('s5-feedback');
+      fb.classList.remove('hidden');
+      fb.className = `rounded-2xl p-4 font-extrabold text-sm sm:text-base border-2 flex flex-wrap items-center justify-between gap-2 ${isRight ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-rose-100 text-rose-900 border-rose-300'}`;
+      fb.innerHTML = `<span class="text-left">${isRight ? 'Great job! 🎉' : 'Remember: 💡'} ${sq.tip}</span>
+        <button onclick="nextStage5Story()" class="btn-3d bg-slate-800 text-white px-5 py-2 rounded-xl text-sm shrink-0">Continue →</button>`;
+    }
+
+    function nextStage5Story() {
+      state.qAnswered = false;
+      state.stageData.subIdx++;
+      if (state.stageData.subIdx >= state.stageData.storyQuestions.length) finishStage();
+      else renderStage5();
+    }
+
+    /* =========================================================================
+       15. INITIALIZE APP
+       ========================================================================= */
+    window.onload = function () {
+      loadState();
+      renderMap();
+    };
+  </script>
+</body>
+</html>
